@@ -357,10 +357,10 @@ def listar_proposicoes(
         """,
         {**parametros, "limite": por_pagina, "deslocamento": (pagina - 1) * por_pagina},
     )
-    # Quantos atos há em cada tema, sob os mesmos filtros (para os cabeçalhos dos grupos).
+    # Quantos atos há em cada tema, sob os mesmos filtros MENOS o próprio tema (para os botões de tema).
     por_tema = db.consultar(
         f"SELECT {_TEMA_PRINCIPAL} AS tema, count(*) AS n FROM proposicoes_analisadas p {filtros} GROUP BY 1",
-        parametros,
+        {**parametros, "categoria": None},
     )
     # Quantos atos há em cada tipo de norma, sob os mesmos filtros MENOS o próprio tipo (para a pirâmide mostrar as opções).
     por_sigla = db.consultar(

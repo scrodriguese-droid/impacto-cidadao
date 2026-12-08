@@ -111,8 +111,6 @@
         </div>
     </div>
     <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <label class="sr-only" for="filtroCategoria">Tema</label>
-        <select id="filtroCategoria" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2"></select>
         <label class="sr-only" for="filtroInstancia">Poder</label>
         <select id="filtroInstancia" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
             <option value="">Todos os poderes</option>
@@ -146,6 +144,12 @@
     <p id="avisoPeriodo" class="hidden mt-2 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-3 py-2"></p>
 
     <!-- Cartões -->
+    <div class="mt-6">
+        <h2 class="sr-only">Atos</h2>
+        <p class="text-sm font-semibold">Projetos de lei, PECs e medidas provisórias. Boa parte ainda é proposta, não é lei.</p>
+        <div id="temas" class="mt-3 flex gap-2 overflow-x-auto sm:flex-wrap pb-1" role="group" aria-label="Filtrar por tema"></div>
+        <div id="indTema" class="mt-2"></div>
+    </div>
     <div id="lista" class="mt-3 space-y-4"></div>
     <div class="text-center mt-6"><button id="btnMais" type="button" class="hidden px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Carregar mais</button></div>
 
@@ -547,7 +551,6 @@ $('segNivel').addEventListener('click', (ev) => {
     if (!b) return;
     P.nivel = b.dataset.nivel; atualizar();
 });
-$('filtroCategoria').addEventListener('change', (ev) => { P.categoria = ev.target.value; atualizar(); });
 $('filtroInstancia').addEventListener('change', (ev) => { P.instancia = ev.target.value; atualizar(); });
 $('filtroStatus').addEventListener('change', (ev) => { P.status = ev.target.value; atualizar(); });
 $('ordem').addEventListener('change', (ev) => { P.ordem = ev.target.value; atualizar(); });
@@ -557,7 +560,6 @@ $('btnMais').addEventListener('click', () => { P.pagina += 1; carregar(true); })
 function renderChips() {
     const chips = [];
     if (P.periodo && P.periodo.modo !== 'todos') chips.push(['periodo', `Período: ${rotuloPeriodo()}`]);
-    if (P.categoria !== 'all') chips.push(['categoria', `Tema: ${temaInfo(P.categoria).nome}`]);
     if (P.instancia) chips.push(['instancia', `Poder: ${NOME_INST[P.instancia]}`]);
     if (P.norma && normaInfo(P.norma)) chips.push(['norma', `Norma: ${normaInfo(P.norma).rotulo.toLowerCase()}`]);
     if (P.status !== 'all') chips.push(['status', `Situação: ${(STATUS_VISUAL[P.status] || [P.status])[0]}`]);
@@ -571,7 +573,6 @@ $('chipsFiltro').addEventListener('click', (ev) => {
     if (!b) return;
     const k = b.dataset.remover;
     if (k === 'periodo') { P.periodo = { modo: 'todos' }; salvarPrefsParciais({ periodo: P.periodo }); renderPeriodo(); }
-    else if (k === 'categoria') { P.categoria = 'all'; $('filtroCategoria').value = 'all'; }
     else if (k === 'instancia') { P.instancia = ''; $('filtroInstancia').value = ''; }
     else if (k === 'norma') { P.norma = ''; }
     else if (k === 'status') { P.status = 'all'; $('filtroStatus').value = 'all'; }
@@ -715,7 +716,8 @@ function statusPilula(p) {
     return `<span${dica} class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${cls}"><span class="w-1.5 h-1.5 rounded-full ${ponto}"></span>${esc(rot)}</span>`;
 }
 function chipsCartao(p) {
-    const lista = [];
+    const tema = temaInfo(p.tema);
+    const lista = [`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200 font-medium"><i class="fa-solid ${esc(tema.icone)} text-[10px]" aria-hidden="true"></i>${esc(tema.nome)}</span>`];
     if (p.traduzida) {
         const afeta = P.perfil && ((p.perfis || []).includes(P.perfil) || (p.perfis || []).includes('todos'));
         const nomes = (p.perfis || []).map(perfilNome);
@@ -793,14 +795,21 @@ function cartao(p) {
 /* ====================================================================== *
  *  Lista agrupada por tema
  * ====================================================================== */
-function cabecalhoGrupo(temaId) {
-    const t = temaInfo(temaId);
-    const n = P.temasContagem[temaId];
-    return `<div class="pt-4 flex items-baseline gap-x-2 text-slate-700 dark:text-slate-200">
-        <h2 class="text-base font-extrabold"><i class="fa-solid ${esc(t.icone)} mr-2 text-brand-600" aria-hidden="true"></i>${esc(t.nome)}</h2>
-        ${n ? `<span class="text-xs text-slate-500">${n} ato${n === 1 ? '' : 's'}</span>` : ''}</div>
-        <div data-ind="${esc(temaId)}" class="text-xs text-slate-600 dark:text-slate-400 mt-1"></div>`;
+/* botões de tema acima da lista: a contagem ignora o tema escolhido, para dar para trocar direto */
+function renderTemas() {
+    const cont = P.temasContagem;
+    const total = Object.values(cont).reduce((a, b) => a + b, 0);
+    const botao = (id, nome, n) => `<button type="button" data-tema="${esc(id)}" aria-pressed="${P.categoria === id}"
+        class="shrink-0 px-3 py-1.5 border text-xs font-semibold ${P.categoria === id ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 dark:border-slate-600'}">${esc(nome)} <span class="font-normal">${n}</span></button>`;
+    $('temas').innerHTML = botao('all', 'Todos', total)
+        + P.categorias.filter((c) => cont[c.id] || P.categoria === c.id).map((c) => botao(c.id, c.nome, cont[c.id] || 0)).join('');
+    $('indTema').innerHTML = P.categoria === 'all' ? '' : `<div data-ind="${esc(P.categoria)}" class="text-xs text-slate-600 dark:text-slate-400"></div>`;
+    preencherIndicadores();
 }
+$('temas').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-tema]');
+    if (b) { P.categoria = b.dataset.tema; atualizar(); }
+});
 
 function painelVazio() {
     const sel = celulas().filter((c) => c.aplicavel && (!P.nivel || c.nivel === P.nivel) && (!P.instancia || c.instancia === P.instancia));
@@ -822,7 +831,7 @@ let reqLista = 0;
 async function carregar(acrescentar = false) {
     const minha = ++reqLista;
     if (!acrescentar) carregarAutoria();
-    const params = new URLSearchParams({ ordem: P.ordem, pagina: P.pagina, por_pagina: 10, incluir_pendentes: true, agrupar_por: 'tema' });
+    const params = new URLSearchParams({ ordem: P.ordem, pagina: P.pagina, por_pagina: 10, incluir_pendentes: true });
     if (P.nivel) params.set('nivel', P.nivel);
     if (P.instancia) params.set('instancia', P.instancia);
     if (P.norma) params.set('norma', P.norma);
@@ -840,16 +849,13 @@ async function carregar(acrescentar = false) {
         P.temasContagem = r.temas || {};
         P.normasContagem = r.normas || {};
         renderNormas();
+        renderTemas();
         P.itens = acrescentar ? P.itens.concat(r.itens) : r.itens;
         $('contagem').textContent = r.total
             ? `${r.total} ato${r.total === 1 ? '' : 's'}${P.perfil ? ` · os ainda sem tradução aparecem marcados, pois não sabemos se afetam ${perfilNome(P.perfil)}` : ''}`
             : '';
         if (!P.itens.length) { $('lista').innerHTML = painelVazio(); $('btnMais').classList.add('hidden'); return; }
-        let html = '', anterior = '';
-        for (const p of P.itens) {
-            if (p.tema !== anterior) { html += cabecalhoGrupo(p.tema); anterior = p.tema; }
-            html += cartao(p);
-        }
+        const html = P.itens.map(cartao).join('');
         const nota = P.itens.some((p) => !p.traduzida)
             ? '<p class="text-xs text-slate-600 dark:text-slate-400">Atos sem o quadro “O que muda pra você” ainda não têm explicação em linguagem simples nem perfil classificado: o título é o começo da ementa oficial.</p>' : '';
         $('lista').innerHTML = nota + html;
@@ -1113,6 +1119,7 @@ function preencherIndicadores() {
         const c = a && a.campos[el.dataset.ind];
         if (!c) { el.innerHTML = ''; return; }
         el.innerHTML = `<span title="Temas da Câmara considerados: ${esc(c.temas_camara.join('; '))}">
+            Na Câmara, neste tema (todos os projetos, não só os da lista):<br>
             <i class="fa-solid fa-pen-nib mr-1 text-slate-400" aria-hidden="true"></i><b>Mais projetos criados:</b> ${lider(c.mais_criados, 'nenhum no período', 'projetos')}
             <span class="mx-1.5 text-slate-300" aria-hidden="true">|</span>
             <i class="fa-solid fa-check-double mr-1 text-slate-400" aria-hidden="true"></i><b>Mais aprovados:</b> ${lider(c.mais_aprovados, 'nenhum aprovado no período', 'aprovados')}</span>`;
@@ -1358,7 +1365,6 @@ async function iniciar() {
     }
     $('perfilSelect').innerHTML = '<option value="">Todos os perfis</option>' + P.perfis.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
     $('perfilSelect').value = P.perfil;
-    $('filtroCategoria').innerHTML = '<option value="all">Todos os temas</option>' + P.categorias.map((c) => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
     $('filtroStatus').innerHTML = '<option value="all">Todas as situações</option>' + P.statusLista.map((s) => `<option value="${esc(s)}">${esc((STATUS_VISUAL[s] || [s])[0])}</option>`).join('');
 
     // Link direto: politicas.html#federal, #municipal, #federal-executivo …
