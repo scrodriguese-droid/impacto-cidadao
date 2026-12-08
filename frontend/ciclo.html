@@ -251,8 +251,9 @@ function blocoFiscal() {
         : `<p class="text-sm text-slate-500">${esc(cp.erro || 'Receitas e despesas do Governo Central indisponíveis.')}</p>`;
     return `<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 mb-4">
             <h3 class="font-bold text-sm">Crescimento do PIB × resultado fiscal (% do PIB, 12 meses) — setor público consolidado</h3>
+            <p id="fiscalAte" class="text-sm font-semibold mt-1"></p>
             <div class="grafico"><canvas id="gFiscal" role="img" aria-label="PIB e resultado fiscal"></canvas></div>
-            <p class="text-[11px] text-slate-400">Barras: crescimento do PIB contra o mesmo trimestre do ano anterior, no último mês do trimestre. Linhas: resultado fiscal acumulado em 12 meses (Banco Central; positivo = déficit).
+            <p class="text-[11px] text-slate-400">Barras: crescimento do PIB contra o mesmo trimestre do ano anterior, no último mês do trimestre. Linhas: resultado fiscal acumulado em 12 meses (Banco Central). <b>Acima de zero é déficit, abaixo é superávit:</b> linha subindo significa contas piores.
             Os dados mostram a coincidência no tempo, não a causa.</p></div>
         ${tabela}
         <div class="mt-4 grid md:grid-cols-2 gap-4 text-sm">
@@ -267,20 +268,45 @@ function blocoFiscal() {
                 <p class="mt-2 text-xs text-slate-500">Os indicadores mostram relações e magnitudes; não indicam, por si só, qual política adotar.</p>`)}
         </div>`;
 }
+// escreve o último valor de cada série à direita, sem sobrepor os rótulos
+const valorNaPonta = {
+    id: 'valorNaPonta',
+    afterDatasetsDraw(g) {
+        const rotulos = [];
+        g.data.datasets.forEach((d, i) => {
+            if (!g.isDatasetVisible(i)) return;
+            for (let j = d.data.length - 1; j >= 0; j--) {
+                if (d.data[j] == null) continue;
+                rotulos.push({ y: g.scales.y.getPixelForValue(d.data[j]), texto: `${num(d.data[j], d.type === 'bar' ? 1 : 2)}%`, cor: d.borderColor || '#0369a1' });
+                break;
+            }
+        });
+        rotulos.sort((a, b) => a.y - b.y);
+        const c = g.ctx; c.save(); c.font = '700 12px Inter, sans-serif'; c.textBaseline = 'middle';
+        let anterior = -Infinity;
+        for (const r of rotulos) { anterior = Math.max(r.y, anterior + 14); c.fillStyle = r.cor; c.fillText(r.texto, g.chartArea.right + 6, anterior); }
+        c.restore();
+    },
+};
 function graficoFiscal() {
     const s = D.relacao_fiscal.series;
     const base = (s.primario12 || s.nominal12 || { pontos: [] }).pontos.map((p) => p.data);
     if (!base.length) return;
     const deslocar = (iso) => { const [a, m] = iso.split('-').map(Number); const t = a * 12 + (m - 1) + 2; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}-01`; };
     const pibMap = new Map(D.indicadores.pib_yoy.pontos.map((p) => [deslocar(p.data), p.valor]));
-    const ds = [{ type: 'bar', label: 'PIB, contra o mesmo trimestre do ano anterior (%)', data: base.map((d) => (pibMap.has(d) ? pibMap.get(d) : null)), backgroundColor: 'rgba(2,132,199,.55)', yAxisID: 'y' }];
-    const linhas = [['primario12', CORES[1]], ['nominal12', CORES[3]]];
-    for (const [k, cor] of linhas) if (s[k]) {
+    const ds = [{ type: 'bar', label: 'PIB, contra um ano antes (%)', data: base.map((d) => (pibMap.has(d) ? pibMap.get(d) : null)), backgroundColor: 'rgba(2,132,199,.55)', yAxisID: 'y' }];
+    const linhas = [['primario12', CORES[1], 'Déficit primário (sem juros)'], ['nominal12', CORES[3], 'Déficit nominal (com juros)']];
+    for (const [k, cor, rotulo] of linhas) if (s[k]) {
         const m = new Map(s[k].pontos.map((p) => [p.data, p.valor]));
-        ds.push({ type: 'line', label: s[k].nome, data: base.map((d) => (m.has(d) ? m.get(d) : null)), borderColor: cor, backgroundColor: cor, borderWidth: 2, pointRadius: 0, spanGaps: true, yAxisID: 'y' });
+        ds.push({ type: 'line', label: rotulo, data: base.map((d) => (m.has(d) ? m.get(d) : null)), borderColor: cor, backgroundColor: cor, borderWidth: 2, pointRadius: 0, spanGaps: true, yAxisID: 'y' });
     }
-    desenharGrafico('gFiscal', { data: { labels: base, datasets: ds }, options: { interaction: { mode: 'index', intersect: false },
-        scales: { x: { ticks: { maxTicksLimit: 10, callback(v) { const d = this.getLabelForValue(v); return d ? fmtMes(d) : ''; } } }, y: { title: { display: true, text: '%' } } } } });
+    const pib = D.indicadores.pib_yoy.pontos[D.indicadores.pib_yoy.pontos.length - 1];
+    $('fiscalAte').textContent = `Dados até ${fmtMes(base[base.length - 1])} no resultado fiscal${pib ? ` e até o ${pib.referencia} no PIB` : ''}.`;
+    desenharGrafico('gFiscal', { data: { labels: base, datasets: ds }, plugins: [valorNaPonta], options: { interaction: { mode: 'index', intersect: false },
+        layout: { padding: { right: 48 } }, plugins: { tooltip: { callbacks: { title: (it) => fmtMes(it[0].label) } } },
+        // eixo por anos: a marca fica no janeiro de cada um
+        scales: { x: { ticks: { autoSkip: false, maxRotation: 0, callback(v) { const d = this.getLabelForValue(v); return d && d.slice(5, 7) === '01' && (this.chart.width > 500 || Number(d.slice(0, 4)) % 2 === 0) ? d.slice(0, 4) : null; } } },
+            y: { title: { display: true, text: '%' } } } } });
 }
 
 /* ---------- 5. estabilizadores automáticos ---------- */
