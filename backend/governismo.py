@@ -248,9 +248,11 @@ def _deliberativa(e: dict) -> bool:
 
 def _camara_agenda(hoje: date) -> dict:
     def eventos(ini: date, fim: date, ordem: str) -> list[dict]:
-        return _http.json(f"{CAMARA}/orgaos/180/eventos", {"dataInicio": ini.isoformat(), "dataFim": fim.isoformat(),
-                                                           "itens": 100, "ordem": ordem,
-                                                           "ordenarPor": "dataHoraInicio"}).get("dados") or []
+        dados = _http.json(f"{CAMARA}/orgaos/180/eventos", {"dataInicio": ini.isoformat(), "dataFim": fim.isoformat(),
+                                                            "itens": 100, "ordem": ordem,
+                                                            "ordenarPor": "dataHoraInicio"}).get("dados") or []
+        # a API ignora a ordem pedida (devolve por id): ordenamos aqui, senão a "última pauta" vira a mais antiga
+        return sorted(dados, key=lambda e: e.get("dataHoraInicio") or "", reverse=ordem == "DESC")
 
     proximos = eventos(hoje, hoje + timedelta(days=14), "ASC")
     sessoes = []
