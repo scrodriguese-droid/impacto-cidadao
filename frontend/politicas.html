@@ -26,6 +26,7 @@
         /* em telas largas, abre espaço para a aba em vez de cobrir o conteúdo */
         @media (min-width: 1280px) { body:has(.gaveta-projetos:not(:empty)) main#conteudo { padding-right: 31rem !important; max-width: none !important; } }
         .gaveta-projetos ul { max-height: none !important; overflow: visible !important; }
+        #entenda section, #analisar section, #buscaPolitico { scroll-margin-top: 9rem; }
         :focus-visible { outline: 2px solid #A92823; outline-offset: 2px; }
     </style>
     <link rel="stylesheet" href="assets/brutalista.css">
@@ -141,8 +142,14 @@
     <p id="frescor" class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5"></p>
     <p id="avisoPeriodo" class="hidden mt-2 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-3 py-2"></p>
 
+    <!-- Cartões -->
+    <div id="lista" class="mt-3 space-y-4"></div>
+    <div class="text-center mt-6"><button id="btnMais" type="button" class="hidden px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Carregar mais</button></div>
+
+    <details id="entenda" class="sanfona mt-14">
+        <summary>Entenda como funciona <span class="sanfona-sub">Do projeto à lei · peso das normas · guia de leitura</span></summary>
     <!-- Infográfico: caminho de uma proposta até virar lei (conteúdo fixo, regras da Constituição) -->
-    <section id="processo" class="mt-14 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 sm:p-5" aria-labelledby="tProcesso">
+    <section id="processo" class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 sm:p-5" aria-labelledby="tProcesso">
         <h2 id="tProcesso" class="text-lg font-bold"><i class="fa-solid fa-route mr-2 text-brand-600" aria-hidden="true"></i>Como uma ideia vira lei</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">O caminho da tramitação legislativa em 5 etapas, em linguagem simples. Vale para o Congresso; em Assembleias e Câmaras Municipais o roteiro é parecido, com as diferenças indicadas.</p>
         <ol class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 list-none p-0">
@@ -218,7 +225,10 @@
         </div>
         <p class="mt-3 text-[11px] text-slate-500">Guia de leitura, não uma nota: o site não dá pontuação nem diz se um projeto é bom ou ruim. As respostas dependem do texto de cada proposição.</p>
     </section>
+    </details>
 
+    <details id="analisar" class="sanfona mt-6">
+        <summary>Analisar a produção da Câmara <span class="sanfona-sub">Busca por tema · autoria · projetos por deputado(a)</span></summary>
     <!-- Busca de projetos de lei por tema: tipo de norma, efeito aparente do texto e situação -->
     <section id="buscaProj" class="mt-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 sm:p-5" aria-labelledby="tBuscaProj">
         <h2 id="tBuscaProj" class="text-lg font-bold"><i class="fa-solid fa-magnifying-glass-chart mr-2 text-brand-600" aria-hidden="true"></i>Buscar projetos por tema</h2>
@@ -257,7 +267,7 @@
         <details class="mt-4 text-[11px] text-slate-500">
             <summary class="cursor-pointer font-semibold">Como ler esta busca (critérios dos filtros)</summary>
             <ul class="mt-2 list-disc pl-5 space-y-1">
-                <li><b>Tipo de norma:</b> PEC altera a Constituição; PLP é lei complementar; PL é lei ordinária. Medidas provisórias (MPV) não estão neste conjunto: aparecem na lista de atos do Executivo, acima.</li>
+                <li><b>Tipo de norma:</b> PEC altera a Constituição; PLP é lei complementar; PL é lei ordinária. Medidas provisórias (MPV) não estão neste conjunto: aparecem na lista de atos, no alto da página.</li>
                 <li><b>Efeito aparente do texto:</b> classificação automática, só por palavras da ementa, sem posição política: “restringe ou pune mais” (proíbe, tipifica, aumenta pena, obriga…), “amplia permissões ou direitos” (garante, isenta, autoriza, descriminaliza…) ou “procedimental” (cadastros, programas, homenagens, organização). Pode errar e deixa muitos projetos sem classificação; a ementa oficial aparece sempre para você conferir.</li>
                 <li><b>Situação:</b> “aprovado” = virou lei ou emenda constitucional; “arquivado” = arquivado pela Câmara; “em tramitação” = os demais, inclusive os parados em comissões.</li>
             </ul>
@@ -314,14 +324,13 @@
             <input id="buscaPolitico" type="search" autocomplete="off" maxlength="60" placeholder="Nome ou sigla do estado (ex.: SP)"
                    class="mt-2 w-full sm:w-80 block px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
             <div id="resPolitico" class="mt-2" aria-live="polite"></div>
-            <div id="projPolitico" class="gaveta-projetos" role="dialog" aria-label="Projetos do(a) deputado(a)"></div>
         </div>
         <ul id="autoriaNotas" class="mt-4 text-[11px] text-slate-500 list-disc pl-5 space-y-1"></ul>
     </section>
+    </details>
 
-    <!-- Cartões -->
-    <div id="lista" class="mt-3 space-y-4"></div>
-    <div class="text-center mt-6"><button id="btnMais" type="button" class="hidden px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Carregar mais</button></div>
+    <!-- fora das sanfonas: os cartões da lista também abrem esta aba -->
+    <div id="projPolitico" class="gaveta-projetos" role="dialog" aria-label="Projetos do(a) deputado(a)"></div>
 </main>
 
 <!-- Status das fontes: fora do caminho do cidadão -->
@@ -1115,6 +1124,7 @@ async function carregarAutoria() {
         if (minha !== reqAutoria) return;
         P.autoria = a;
         $('autoria').classList.remove('hidden');
+        if (!P.revelou) { P.revelou = true; revelar(location.hash); }
         $('autoriaTotais').innerHTML = `<b>${nf(a.total.criados)}</b> projetos criados e <b>${nf(a.total.aprovados)}</b> aprovados (viraram lei) entre ${fmtData(a.periodo.desde)} e ${fmtData(a.periodo.ate)}.
             ${a.geral.mais_criados ? `<br><span class="text-xs text-slate-600 dark:text-slate-400">Mais projetos criados: ${lider(a.geral.mais_criados, '', 'projetos')} · mais aprovados: ${lider(a.geral.mais_aprovados, 'nenhum no período', 'aprovados')}</span>` : ''}`;
         $('autoriaNotas').innerHTML = a.notas.map((n) => `<li>${esc(n)}</li>`).join('') +
@@ -1306,6 +1316,20 @@ $('maisProj').addEventListener('click', () => buscarProjetos(true));
     BP[chave] = $(id).value; desenharFiltrosProj(); buscarProjetos();
 }));
 $('limparFiltrosProj').addEventListener('click', () => { BP.tipo = BP.efeito = BP.efet = ''; desenharFiltrosProj(); buscarProjetos(); });
+/* ---------- âncoras que apontam para dentro de uma sanfona: abre antes de rolar ---------- */
+function revelar(hash) {
+    const alvo = hash.length > 1 && document.getElementById(hash.slice(1));
+    const sanfona = alvo && alvo.closest('details.sanfona');
+    if (!sanfona) return;
+    sanfona.open = true;
+    alvo.scrollIntoView({ block: 'start', behavior: 'instant' });   // a página ainda muda de altura: rolagem suave se perde
+}
+document.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (a) revelar(a.getAttribute('href'));
+});
+window.addEventListener('hashchange', () => revelar(location.hash));
+
 /* ====================================================================== *
  *  Inicialização
  * ====================================================================== */
