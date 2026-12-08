@@ -441,20 +441,31 @@ function blocoSenado(s) {
 }
 
 const contaPauta = (n) => (n ? `<small>${n} ${n === 1 ? 'projeto na pauta' : 'projetos na pauta'}</small>` : '');
+let agendaLidaEm = 0;   // quando a agenda na tela foi buscada com sucesso (e é de hoje)
 async function carregarAgenda() {
     try {
         const a = await api('/api/governismo/agenda');
+        const hojeBr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+        const velha = a.hoje < hojeBr;   // cópia guardada no aparelho (sem rede ou servidor fora)
+        agendaLidaEm = velha ? 0 : Date.now();
+        const aviso = velha ? `<p class="mb-3 text-xs text-amber-700 dark:text-amber-300" role="alert"><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i><b>Agenda desatualizada.</b> Não conseguimos falar com o servidor; esta é a cópia de ${esc(fmtData(a.hoje))}. <button type="button" onclick="carregarAgenda()" class="underline">Tentar de novo</button></p>` : '';
         const erro = a.erros.length ? `<p class="mb-3 text-xs text-amber-700 dark:text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>${a.erros.map((e) => esc(e.id === 'camara' ? 'Câmara' : 'Senado')).join(' e ')}: fonte oficial indisponível no momento. <button type="button" onclick="carregarAgenda()" class="underline">Tentar de novo</button></p>` : '';
-        $('agenda').innerHTML = `${erro}<div class="grid md:grid-cols-2 gap-4">
+        $('agenda').innerHTML = `${aviso}${erro}<div class="grid md:grid-cols-2 gap-4">
             <article class="${cartao} p-4"><h3 class="font-bold cab-casa"><span><i class="fa-solid fa-landmark mr-2 text-slate-400" aria-hidden="true"></i>Câmara dos Deputados</span>${contaPauta(a.camara && a.camara.sessoes.reduce((n, s) => n + s.itens.length, 0))}</h3>${blocoCamara(a.camara)}
                 ${a.camara ? `<p class="mt-3 text-[11px] text-slate-400">Fonte: <a class="underline" target="_blank" rel="noopener" href="${esc(urlSegura(a.camara.fonte.url))}">${esc(a.camara.fonte.nome)}</a></p>` : ''}</article>
             <article class="${cartao} p-4"><h3 class="font-bold cab-casa"><span><i class="fa-solid fa-landmark-dome mr-2 text-slate-400" aria-hidden="true"></i>Senado Federal</span>${contaPauta(a.senado && a.senado.sessoes.filter((x) => x.situacao !== 'Cancelada').reduce((n, x) => n + x.materias.length, 0))}</h3>${blocoSenado(a.senado)}
                 ${a.senado ? `<p class="mt-3 text-[11px] text-slate-400">Fonte: <a class="underline" target="_blank" rel="noopener" href="${esc(urlSegura(a.senado.fonte.url))}">${esc(a.senado.fonte.nome)}</a></p>` : ''}</article></div>
             <p class="mt-2 text-xs text-slate-500">${esc(a.nota)} Consultado em ${esc(fmtDataHora(a.consultado_em))}.</p>`;
     } catch (e) {
-        $('agenda').innerHTML = mensagemErro(e);
+        if (!agendaLidaEm) $('agenda').innerHTML = mensagemErro(e);   // numa renovação que falha, mantém o que já está na tela
     }
 }
+// aba deixada aberta: renova sozinha (ao voltar para ela e a cada minuto, se a leitura tiver mais de 30 min)
+function renovarAgenda() {
+    if (document.visibilityState === 'visible' && Date.now() - agendaLidaEm > 30 * 60 * 1000) carregarAgenda();
+}
+document.addEventListener('visibilitychange', renovarAgenda);
+setInterval(renovarAgenda, 60 * 1000);
 
 // ---------------------------------------------------------------- termômetro
 // Cores da composição dos votos: vermelho só para "com o Governo"; o resto em tons neutros (nenhum lado é bom ou ruim).

@@ -16,7 +16,7 @@ import logging
 import re
 import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from config import RAIZ
@@ -30,6 +30,7 @@ LIMIAR_BAIXO = 30           # abaixo disso: "raramente apoia"
 MIN_DEPUTADOS_PARTIDO = 3   # partidos menores têm poucos votos para um percentual confiável
 DIAS_ATIVO = 120            # deputado sem voto há mais que isso (e sem voto nos últimos dias do banco) = fora do exercício
 TTL_AGENDA_S = 3600
+BRASILIA = timezone(timedelta(hours=-3))  # o servidor roda em UTC; o "hoje" da agenda é o de Brasília (sem horário de verão)
 TIPOS_RELEVANTES = {"PEC", "PLP", "PL", "PLV", "MPV", "PDL"}
 ROTULO_VOTO = {"S": "Sim", "N": "Não", "A": "Abstenção", "O": "Obstrução", "P": "Presidiu a sessão", "-": "Não votou"}
 
@@ -321,8 +322,9 @@ def _senado_agenda(hoje: date) -> dict:
 
 def agenda() -> dict:
     """O que está na mesa: cada Casa é independente; se uma fonte cair, a outra continua e o erro é declarado."""
-    hoje = date.today()
-    saida: dict[str, Any] = {"consultado_em": datetime.now().isoformat(timespec="seconds"), "hoje": hoje.isoformat(), "erros": []}
+    agora = datetime.now(BRASILIA)
+    hoje = agora.date()
+    saida: dict[str, Any] = {"consultado_em": agora.isoformat(timespec="seconds"), "hoje": hoje.isoformat(), "erros": []}
     for chave, fn in (("camara", _camara_agenda), ("senado", _senado_agenda)):
         try:
             saida[chave] = _memo_agenda(f"{chave}-{hoje}", lambda fn=fn: fn(hoje))

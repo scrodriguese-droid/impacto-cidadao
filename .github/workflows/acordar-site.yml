@@ -38,6 +38,14 @@ jobs:
           done
           echo "O site não respondeu."; exit 1
 
+      - name: Manter a agenda pronta
+        run: |
+          SITE_URL="${SITE_URL%/}"
+          for rota in /api/governismo/agenda /api/governismo/agenda-presidente ; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 150 "$SITE_URL$rota" || echo erro)
+            echo "$code $rota"
+          done
+
       - name: Esquentar os dados lentos (Tesouro, BCB, IBGE)
         if: env.ESQUENTAR == 'true'
         run: |
