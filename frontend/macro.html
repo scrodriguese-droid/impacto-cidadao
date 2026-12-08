@@ -18,6 +18,13 @@
         :focus-visible { outline: 2px solid #A92823; outline-offset: 2px; }
         details > summary { cursor: pointer; }
         .grafico { position: relative; height: 320px; }
+        #graficos .grafico { height: 380px; }
+        .abas { display: flex; overflow-x: auto; border-bottom: 2px solid var(--line); }
+        body .abas button { flex: none; padding: .7rem .9rem; border: 0; background: transparent; color: var(--fg); font-size: .8rem; font-weight: 700; }
+        body .abas button[aria-pressed="true"], body #presets button[aria-pressed="true"] { background: var(--fg) !important; color: var(--papel) !important; }
+        body #presets button { min-height: 2rem; padding: 0 .7rem; border: 1px solid var(--fg); background: transparent; color: var(--fg); font-size: .75rem; font-weight: 700; }
+        .recolhe > summary { padding: .6rem 0; font-weight: 700; font-size: .85rem; }
+        .ajuda { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-weight: 800; color: var(--vermelho); }
     </style>
     <link rel="stylesheet" href="assets/brutalista.css">
 </head>
@@ -42,50 +49,44 @@
     <!-- 2. Explorador -->
     <section aria-labelledby="h-explorador">
         <h2 id="h-explorador" class="text-xl font-bold">Explorar e comparar</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Escolha indicadores, o período e veja a série histórica. Taxas anuais aparecem juntas, na mesma escala; medidas diferentes ganham gráficos separados.</p>
+        <p id="resumoExplorador" class="text-base font-semibold"></p>
 
-        <div class="mt-3 flex flex-wrap gap-2" id="atalhos"></div>
+        <div class="abas mt-3" id="atalhos" role="group" aria-label="Comparações prontas"></div>
 
-        <div class="mt-4 grid lg:grid-cols-[18rem_1fr] gap-4">
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 space-y-4 self-start">
-                <label class="block text-xs font-semibold">Frequência
-                    <select id="filtroFreq" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 text-sm font-normal"></select></label>
-                <fieldset>
-                    <legend class="text-xs font-semibold">Indicadores</legend>
-                    <div id="listaIndicadores" class="mt-2 space-y-3 max-h-80 overflow-auto pr-1"></div>
-                </fieldset>
-                <div>
-                    <p class="text-xs font-semibold">Período</p>
-                    <div class="mt-1 grid grid-cols-4 gap-1" id="presets"></div>
-                    <div class="mt-2 flex items-center gap-1.5 text-xs">
-                        <label class="sr-only" for="dtIni">De</label><input id="dtIni" type="date" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                        <span class="text-slate-400">até</span>
-                        <label class="sr-only" for="dtFim">Até</label><input id="dtFim" type="date" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                    </div>
-                </div>
-            </div>
-
-            <div class="min-w-0 space-y-4">
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
-                    <div id="avisoGrafico" class="hidden mb-2 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-3 py-2"></div>
-                    <div id="graficos" class="space-y-4"></div>
-                    <p id="statusGrafico" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
-                </div>
-                <div id="fichas" class="space-y-3"></div>
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="font-bold">Dados originais</h3>
-                        <label class="sr-only" for="tabelaDe">Tabela de</label>
-                        <select id="tabelaDe" class="ml-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm"></select>
-                        <button id="btnCsv" type="button" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
-                            <i class="fa-solid fa-file-csv" aria-hidden="true"></i>Exportar CSV (filtrado)</button>
-                    </div>
-                    <div class="mt-3 max-h-80 overflow-auto rounded-lg border border-slate-100 dark:border-slate-700">
-                        <table class="w-full text-sm"><thead class="sticky top-0 bg-slate-100 dark:bg-slate-700 text-left text-xs"><tr id="tabelaCab"></tr></thead><tbody id="tabelaCorpo"></tbody></table>
-                    </div>
-                </div>
+        <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
+            <details id="escolha" class="recolhe min-w-0">
+                <summary>Escolher indicadores</summary>
+            </details>
+            <div class="flex gap-1" id="presets" role="group" aria-label="Período"></div>
+        </div>
+        <div id="painelEscolha" class="hidden border-b-2 pb-4" style="border-color: var(--line)">
+            <div id="listaIndicadores" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3"></div>
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <label for="dtIni">De</label><input id="dtIni" type="date">
+                <label for="dtFim">até</label><input id="dtFim" type="date">
             </div>
         </div>
+
+        <div id="avisoGrafico" class="hidden mt-3 text-xs font-semibold"></div>
+        <div id="graficos" class="mt-3 space-y-4"></div>
+        <p id="statusGrafico" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
+
+        <details class="recolhe mt-3">
+            <summary>Entenda estes números</summary>
+            <div id="fichas" class="space-y-3"></div>
+        </details>
+        <details class="recolhe">
+            <summary>Ver tabela e baixar CSV</summary>
+            <div class="flex flex-wrap items-center gap-2">
+                <label class="sr-only" for="tabelaDe">Tabela de</label>
+                <select id="tabelaDe" class="text-sm"></select>
+                <button id="btnCsv" type="button" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+                    <i class="fa-solid fa-file-csv" aria-hidden="true"></i>Exportar CSV (filtrado)</button>
+            </div>
+            <div class="mt-3 max-h-80 overflow-auto">
+                <table class="w-full text-sm"><thead class="sticky top-0 bg-slate-100 dark:bg-slate-700 text-left text-xs"><tr id="tabelaCab"></tr></thead><tbody id="tabelaCorpo"></tbody></table>
+            </div>
+        </details>
     </section>
 
     <!-- 3. Resultado fiscal: explicação -->
@@ -154,7 +155,7 @@
 renderLayout('macro');
 
 /* ---------- estado ---------- */
-const M = { catalogo: [], series: {}, escolhidos: ['ipca12', 'selic', 'meta_inflacao'], freq: 'todas', ini: '', fim: '', grafico: null, graficos: {} };
+const M = { catalogo: [], series: {}, escolhidos: ['selic', 'ipca12', 'meta_inflacao'], periodo: 5, ini: '', fim: '', grafico: null, graficos: {} };
 const CORES = ['#A92823', '#e11d48', '#059669', '#d97706', '#7c3aed', '#0891b2'];
 const num = (v, d = 2) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtValor = (v, unidade) => {
@@ -223,6 +224,7 @@ async function carregarCartoes() {
         const r = await api('/api/macro/resumo');
         const ordem = ['ipca', 'ipca12', 'selic', 'desemprego', 'primario12', 'nominal12', 'juros12', 'dlsp_pib'];
         const por = Object.fromEntries(r.cartoes.map((c) => [c.id, c]));
+        if (por.selic && por.ipca12) $('resumoExplorador').textContent = `Hoje a taxa Selic está em ${num(por.selic.valor)}% ao ano e a inflação em ${num(por.ipca12.valor)}% em 12 meses.`;
         $('cartoes').innerHTML = ordem.filter((k) => por[k]).map((k) => {
             const c = por[k];
             const quando = c.referencia ? c.referencia : fmtMes(c.data.slice(0, 7));
@@ -250,44 +252,45 @@ async function carregarCartoes() {
 
 /* ---------- 2. explorador ---------- */
 const ATALHOS = [
-    { rot: 'Inflação', ids: ['ipca', 'ipca12'] },
     { rot: 'Juros × inflação', ids: ['selic', 'ipca12', 'meta_inflacao'] },
-    { rot: 'Painel fiscal (% do PIB, 12 meses)', ids: ['primario12', 'nominal12', 'juros12'] },
+    { rot: 'Inflação', ids: ['ipca', 'ipca12'] },
+    { rot: 'Contas do governo', ids: ['primario12', 'nominal12', 'juros12'] },
     { rot: 'Resultado mensal (R$)', ids: ['primario', 'juros', 'nominal'] },
-    { rot: 'Dívida líquida × desemprego', ids: ['dlsp_pib', 'desemprego'] },
+    { rot: 'Dívida × desemprego', ids: ['dlsp_pib', 'desemprego'] },
 ];
 const PRESETS = [{ r: '1 ano', a: 1 }, { r: '5 anos', a: 5 }, { r: '10 anos', a: 10 }, { r: 'Tudo', a: 0 }];
 
 function desenharAtalhos() {
-    $('atalhos').innerHTML = ATALHOS.map((a, i) => `<button type="button" data-atalho="${i}" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500">${esc(a.rot)}</button>`).join('');
-    $('presets').innerHTML = PRESETS.map((p, i) => `<button type="button" data-preset="${i}" class="px-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">${p.r}</button>`).join('');
+    $('atalhos').innerHTML = ATALHOS.map((a, i) => `<button type="button" data-atalho="${i}">${esc(a.rot)}</button>`).join('');
+    $('presets').innerHTML = PRESETS.map((p, i) => `<button type="button" data-preset="${i}">${p.r}</button>`).join('');
+    marcarSelecao();
 }
+function marcarSelecao() {
+    const atual = [...M.escolhidos].sort().join();
+    $('atalhos').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', [...ATALHOS[i].ids].sort().join() === atual));
+    $('presets').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', PRESETS[i].a === M.periodo));
+}
+const inicioDe = (anos) => { if (!anos) return ''; const d = new Date(); d.setFullYear(d.getFullYear() - anos); return d.toISOString().slice(0, 10); };
+$('escolha').addEventListener('toggle', () => $('painelEscolha').classList.toggle('hidden', !$('escolha').open));
 $('atalhos').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-atalho]'); if (!b) return;
-    M.escolhidos = [...ATALHOS[Number(b.dataset.atalho)].ids]; M.freq = 'todas'; $('filtroFreq').value = 'todas'; desenharSeletor(); atualizarGrafico();
+    M.escolhidos = [...ATALHOS[Number(b.dataset.atalho)].ids]; desenharSeletor(); atualizarGrafico();
 });
 $('presets').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-preset]'); if (!b) return;
-    const a = PRESETS[Number(b.dataset.preset)].a;
-    if (a === 0) { M.ini = ''; } else { const d = new Date(); d.setFullYear(d.getFullYear() - a); M.ini = d.toISOString().slice(0, 10); }
+    M.periodo = PRESETS[Number(b.dataset.preset)].a; M.ini = inicioDe(M.periodo);
     M.fim = ''; $('dtIni').value = M.ini; $('dtFim').value = ''; atualizarGrafico();
 });
-$('dtIni').addEventListener('change', (e) => { M.ini = e.target.value; atualizarGrafico(); });
-$('dtFim').addEventListener('change', (e) => { M.fim = e.target.value; atualizarGrafico(); });
-$('filtroFreq').addEventListener('change', (e) => { M.freq = e.target.value; desenharSeletor(); });
-
-const grupoFreq = (f) => (f.startsWith('diária') ? 'diária' : f.startsWith('trimestre') ? 'trimestre móvel' : 'mensal');
+$('dtIni').addEventListener('change', (e) => { M.ini = e.target.value; M.periodo = null; atualizarGrafico(); });
+$('dtFim').addEventListener('change', (e) => { M.fim = e.target.value; M.periodo = null; atualizarGrafico(); });
 
 function desenharSeletor() {
-    const freqs = ['todas', ...new Set(M.catalogo.map((c) => grupoFreq(c.frequencia)))];
-    $('filtroFreq').innerHTML = freqs.map((f) => `<option value="${esc(f)}" ${f === M.freq ? 'selected' : ''}>${f === 'todas' ? 'Todas' : esc(f)}</option>`).join('');
     const grupos = {};
-    for (const c of M.catalogo) if (M.freq === 'todas' || grupoFreq(c.frequencia) === M.freq || M.escolhidos.includes(c.id)) (grupos[c.grupo] ||= []).push(c);
-    $('listaIndicadores').innerHTML = Object.entries(grupos).map(([g, itens]) => `<div><p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">${esc(g)}</p>
-        ${itens.map((c) => { const v = verbete(c.id); return `<div class="flex items-start gap-1.5 py-1 text-sm">
-            <label class="flex items-start gap-2 flex-1 min-w-0"><input type="checkbox" class="mt-1" data-ind="${esc(c.id)}" ${M.escolhidos.includes(c.id) ? 'checked' : ''}><span>${esc(c.nome)}<span class="block text-[11px] text-slate-400">${esc(c.unidade)} · ${esc(c.frequencia)}</span>${v ? `<span class="block text-[11px] text-slate-500"><span aria-hidden="true">${esc(v.icone)}</span> ${esc(v.nome_cidadao)}</span>` : ''}</span></label>
-            ${v ? `<a href="glossario.html#${encodeURIComponent(v.sigla)}" title="${esc(v.nome_cidadao)}: ${esc(v.explicacao_simples)}" aria-label="${esc(v.nome_cidadao)}: ver no glossário"
-                class="mt-0.5 shrink-0 inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-brand-500 hover:text-white">?</a>` : ''}</div>`; }).join('')}</div>`).join('');
+    for (const c of M.catalogo) (grupos[c.grupo] ||= []).push(c);
+    $('listaIndicadores').innerHTML = Object.entries(grupos).map(([g, itens]) => `<div><p class="text-[11px] uppercase tracking-wider font-bold">${esc(g)}</p>
+        ${itens.map((c) => { const v = verbete(c.id); return `<div class="flex items-center gap-1 text-sm">
+            <label class="flex items-center gap-2 flex-1 min-w-0 py-1"><input type="checkbox" data-ind="${esc(c.id)}" ${M.escolhidos.includes(c.id) ? 'checked' : ''}><span>${esc(c.nome)}</span></label>
+            ${v ? `<a class="ajuda" href="glossario.html#${encodeURIComponent(v.sigla)}" title="${esc(v.nome_cidadao)}: ${esc(v.explicacao_simples)}" aria-label="${esc(v.nome_cidadao)}: ver no glossário">?</a>` : ''}</div>`; }).join('')}</div>`).join('');
 }
 $('listaIndicadores').addEventListener('change', (ev) => {
     const id = ev.target.dataset.ind; if (!id) return;
@@ -309,7 +312,45 @@ function limparGraficos() {
     $('graficos').innerHTML = '';
 }
 
+// escreve o último valor na ponta de cada linha, sem sobrepor os rótulos
+const valorNaPonta = {
+    id: 'valorNaPonta',
+    afterDatasetsDraw(g) {
+        const rotulos = [];
+        g.data.datasets.forEach((d, i) => {
+            if (!g.isDatasetVisible(i)) return;
+            for (let j = d.data.length - 1; j >= 0; j--) {
+                if (d.data[j].y == null) continue;
+                rotulos.push({ y: g.getDatasetMeta(i).data[j].y, texto: d.formatar(d.data[j].y), cor: d.borderColor });
+                break;
+            }
+        });
+        rotulos.sort((a, b) => a.y - b.y);
+        const c = g.ctx; c.save(); c.font = '700 12px Inter, sans-serif'; c.textBaseline = 'middle';
+        let anterior = -Infinity;
+        for (const r of rotulos) {
+            anterior = Math.max(r.y, anterior + 14);
+            c.fillStyle = r.cor; c.fillText(r.texto, g.chartArea.right + 6, anterior);
+        }
+        c.restore();
+    },
+};
+const milis = (iso) => Date.parse(`${iso}T00:00:00Z`);
+function marcasDeTempo(eixo) {
+    const ini = new Date(eixo.min), fim = eixo.max;
+    const meses = (fim - eixo.min) / 2.63e9;
+    const passo = meses <= 24 ? (eixo.chart.width < 500 ? 6 : 3) : 12 * Math.max(1, Math.ceil(meses / 12 / (eixo.chart.width < 500 ? 5 : 10)));
+    const marcas = [];
+    for (let m = 0; ; m += passo) {
+        const t = Date.UTC(ini.getUTCFullYear(), m, 1);
+        if (t > fim) break;
+        if (t >= eixo.min) marcas.push({ value: t });
+    }
+    eixo.ticks = marcas;
+}
+
 async function atualizarGrafico() {
+    marcarSelecao();
     const ids = M.escolhidos.slice(0, 6);
     const aviso = $('avisoGrafico'); aviso.classList.add('hidden');
     if (!ids.length) { limparGraficos(); $('statusGrafico').textContent = 'Escolha ao menos um indicador.'; $('fichas').innerHTML = ''; renderTabela([]); return; }
@@ -324,10 +365,18 @@ async function atualizarGrafico() {
     const grupos = new Map();
     series.forEach((s, i) => {
         const escala = escalaDe(s.unidade);
-        const m = new Map(filtrar(s.pontos).map((p) => [p.data, p.valor]));
+        const pontos = filtrar(s.pontos);
+        const m = new Map(pontos.map((p) => [p.data, p.valor]));
+        // a meta é anual (publicada em janeiro): o degrau segue até o fim do ano em que vale
+        if (s.id === 'meta_inflacao' && pontos.length) {
+            const ult = pontos[pontos.length - 1];
+            const fimVigencia = todasDatas.filter((d) => d > ult.data && d.slice(0, 4) === ult.data.slice(0, 4)).pop();
+            if (fimVigencia) m.set(fimVigencia, ult.valor);
+        }
         if (!grupos.has(escala)) grupos.set(escala, []);
         grupos.get(escala).push({
-            label: s.nome, data: todasDatas.map((x) => (m.has(x) ? m.get(x) : null)),
+            label: s.nome, data: todasDatas.map((x) => ({ x: milis(x), y: m.has(x) ? m.get(x) : null })),
+            formatar: (v) => (s.unidade.startsWith('%') ? `${num(v)}%` : fmtValor(v, s.unidade)),
             borderColor: CORES_LINHA[i], backgroundColor: CORES_LINHA[i], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
             tension: 0, stepped: s.id === 'selic' || s.id === 'meta_inflacao' ? 'after' : false, spanGaps: true,
         });
@@ -339,17 +388,21 @@ async function atualizarGrafico() {
         tela.setAttribute('aria-label', `Gráfico de linhas (${escala}): ${datasets.map((d) => d.label).join(', ')}`);
         caixa.appendChild(tela); $('graficos').appendChild(caixa);
         criar(tela.id, {
-            type: 'line', data: { labels: todasDatas, datasets },
-            options: { interaction: { mode: 'index', intersect: false },
+            type: 'line', data: { datasets }, plugins: [valorNaPonta],
+            options: { interaction: { mode: 'index', intersect: false }, layout: { padding: { right: /R\$/.test(escala) ? 78 : 52 } },
                 scales: {
-                    x: { type: 'category', ticks: { maxTicksLimit: 8, callback(v) { const d = this.getLabelForValue(v); return d ? d.slice(0, 7).split('-').reverse().join('/') : ''; } } },
+                    x: { type: 'linear', min: milis(todasDatas[0]), max: milis(todasDatas[todasDatas.length - 1]), afterBuildTicks: marcasDeTempo,
+                        ticks: { autoSkip: false, maxRotation: 0, callback(v) {
+                            const d = new Date(v), curto = this.max - this.min <= 6.4e10;
+                            return curto ? `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}` : String(d.getUTCFullYear());
+                        } } },
                     y: { title: { display: true, text: escala } },
                 },
-                plugins: { tooltip: { callbacks: { title: (it) => fmtData(it[0].label) } } } },
+                plugins: { tooltip: { callbacks: { title: (it) => fmtData(new Date(it[0].parsed.x).toISOString().slice(0, 10)) } } } },
         });
     });
     const sinal = series.some((s) => /^(primario|nominal)/.test(s.id)) ? ' Nos resultados primário e nominal, valor positivo é déficit.' : '';
-    $('statusGrafico').textContent = `${todasDatas.length} datas no período. As linhas ligam apenas os pontos publicados pela fonte, sem criar valores; Selic e meta de inflação aparecem em degraus.${sinal}`;
+    $('statusGrafico').textContent = `${todasDatas.length} datas no período. As linhas ligam apenas os pontos publicados pela fonte, sem criar valores; Selic e meta de inflação aparecem em degraus; a meta vale o ano inteiro.${sinal}`;
     renderFichas(series);
     renderTabelaSeletor(series);
 }
@@ -447,7 +500,7 @@ async function carregarDivida() {
     try {
         M.catalogo = await api('/api/macro/catalogo');
         desenharSeletor();
-        const d = new Date(); d.setFullYear(d.getFullYear() - 5); M.ini = d.toISOString().slice(0, 10); $('dtIni').value = M.ini;
+        M.ini = inicioDe(M.periodo); $('dtIni').value = M.ini;
         atualizarGrafico();
     } catch (e) { $('statusGrafico').innerHTML = mensagemErro(e); }
     carregarDivida();
