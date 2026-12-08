@@ -17,14 +17,13 @@
 
     const css = document.createElement('style');
     css.textContent = `
-    body button.col-aba, body button.col-aba:hover { position: fixed; right: 0; top: 42%; z-index: 55; writing-mode: vertical-rl; transform: rotate(180deg); padding: 1rem .55rem;
+    body button.col-aba, body button.col-aba:hover { position: fixed; right: .75rem; bottom: .75rem; z-index: 55; min-height: 2.75rem; padding: 0 .8rem;
         background: var(--fg) !important; color: var(--papel) !important; border: 0 !important; font: 800 .7rem/1 var(--fonte-texto); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
     body button.col-aba * { color: inherit !important; }
     @media (max-width: 640px) {
-        body button.col-aba, body button.col-aba:hover { top: auto; right: auto; left: .75rem; bottom: .75rem; writing-mode: horizontal-tb; transform: none; min-height: 2.75rem; padding: 0 .8rem; }
-        body .col-aba span { transform: none; margin: 0 0 0 .4rem; }
+        body button.col-aba, body button.col-aba:hover { right: auto; left: .75rem; }
     }
-    .col-aba span { background: var(--vermelho, #A92823); color: #fff; padding: .1rem .3rem; margin-bottom: .4rem; display: inline-block; transform: rotate(90deg); }
+    .col-aba span { background: var(--vermelho, #A92823); color: #fff; padding: .1rem .3rem; margin-left: .4rem; display: inline-block; }
     .col-painel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 66; width: min(100vw, 24rem); overflow-y: auto; padding: 1rem 1rem 6rem; /* folga embaixo: a barra de post-its do editor fica por cima */
         background: var(--papel) !important; color: var(--fg) !important; border-left: 2px solid var(--fg); box-shadow: -6px 0 24px rgba(0,0,0,.25); }
     .col-painel[hidden] { display: none; }
