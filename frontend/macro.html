@@ -42,7 +42,7 @@
     <!-- 2. Explorador -->
     <section aria-labelledby="h-explorador">
         <h2 id="h-explorador" class="text-xl font-bold">Explorar e comparar</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Escolha indicadores, o período e veja a série histórica. Dá para comparar até duas unidades diferentes no mesmo gráfico (eixo esquerdo e direito).</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Escolha indicadores, o período e veja a série histórica. Taxas anuais aparecem juntas, na mesma escala; medidas diferentes ganham gráficos separados.</p>
 
         <div class="mt-3 flex flex-wrap gap-2" id="atalhos"></div>
 
@@ -68,7 +68,7 @@
             <div class="min-w-0 space-y-4">
                 <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
                     <div id="avisoGrafico" class="hidden mb-2 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-3 py-2"></div>
-                    <div class="grafico"><canvas id="grafico" role="img" aria-label="Gráfico de linhas dos indicadores selecionados"></canvas></div>
+                    <div id="graficos" class="space-y-4"></div>
                     <p id="statusGrafico" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
                 </div>
                 <div id="fichas" class="space-y-3"></div>
@@ -154,7 +154,7 @@
 renderLayout('macro');
 
 /* ---------- estado ---------- */
-const M = { catalogo: [], series: {}, escolhidos: ['ipca12', 'selic'], freq: 'todas', ini: '', fim: '', grafico: null, graficos: {} };
+const M = { catalogo: [], series: {}, escolhidos: ['ipca12', 'selic', 'meta_inflacao'], freq: 'todas', ini: '', fim: '', grafico: null, graficos: {} };
 const CORES = ['#A92823', '#e11d48', '#059669', '#d97706', '#7c3aed', '#0891b2'];
 const num = (v, d = 2) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtValor = (v, unidade) => {
@@ -226,12 +226,17 @@ async function carregarCartoes() {
         $('cartoes').innerHTML = ordem.filter((k) => por[k]).map((k) => {
             const c = por[k];
             const quando = c.referencia ? c.referencia : fmtMes(c.data.slice(0, 7));
-            const dif = c.anterior != null ? c.valor - c.anterior : null;
+            // série do BCB: nos resultados primário e nominal, positivo é déficit
+            const ehResultado = k === 'primario12' || k === 'nominal12';
+            const saldo = (v) => (v > 0 ? 'Déficit' : v < 0 ? 'Superávit' : 'Equilíbrio');
+            const valor = ehResultado ? Math.abs(c.valor) : c.valor;
+            const antes = c.anterior == null ? '' : ehResultado ? `${saldo(c.anterior).toLowerCase()} de ${num(Math.abs(c.anterior))}` : num(c.anterior);
             return `<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
                 <p class="text-xs font-semibold text-slate-500">${esc(c.nome)}</p>
-                <p class="text-3xl font-extrabold mt-1">${num(c.valor)}</p>
+                ${ehResultado ? `<p class="mt-1 text-sm font-bold uppercase">${saldo(c.valor)} de</p>` : ''}
+                <p class="text-3xl font-extrabold mt-1">${num(valor)}</p>
                 <p class="text-xs text-slate-500">${esc(c.unidade)}</p>
-                <p class="text-[11px] text-slate-400 mt-2">Ref.: ${esc(quando)}${dif != null ? ` · anterior ${num(c.anterior)}` : ''}</p>
+                <p class="text-[11px] text-slate-400 mt-2">Ref.: ${esc(quando)}${antes ? ` · anterior: ${antes}` : ''}</p>
                 ${blocoGlossario(k)}
                 <a href="#h-explorador" data-ind="${esc(k)}" class="inline-block mt-3 text-xs font-semibold text-brand-700 dark:text-brand-400 hover:underline">Ver no gráfico →</a></div>`;
         }).join('');
@@ -246,7 +251,7 @@ async function carregarCartoes() {
 /* ---------- 2. explorador ---------- */
 const ATALHOS = [
     { rot: 'Inflação', ids: ['ipca', 'ipca12'] },
-    { rot: 'Juros × inflação', ids: ['selic', 'ipca12'] },
+    { rot: 'Juros × inflação', ids: ['selic', 'ipca12', 'meta_inflacao'] },
     { rot: 'Painel fiscal (% do PIB, 12 meses)', ids: ['primario12', 'nominal12', 'juros12'] },
     { rot: 'Resultado mensal (R$)', ids: ['primario', 'juros', 'nominal'] },
     { rot: 'Dívida líquida × desemprego', ids: ['dlsp_pib', 'desemprego'] },
@@ -296,43 +301,55 @@ async function obterSerie(id) {
 }
 const filtrar = (pontos) => pontos.filter((p) => (!M.ini || p.data >= M.ini) && (!M.fim || p.data <= M.fim));
 
+// um eixo por gráfico: dois eixos no mesmo desenho criam cruzamentos que não existem nos dados
+const CORES_LINHA = ['#A92823', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2'];
+const escalaDe = (unidade) => (/^% (em 12 meses|ao ano)$/.test(unidade) ? '% ao ano' : unidade);
+function limparGraficos() {
+    Object.keys(M.graficos).filter((k) => k.startsWith('grafico')).forEach(destruir);
+    $('graficos').innerHTML = '';
+}
+
 async function atualizarGrafico() {
-    const aviso = $('avisoGrafico'); aviso.classList.add('hidden');
     const ids = M.escolhidos.slice(0, 6);
-    if (!ids.length) { destruir('grafico'); $('statusGrafico').textContent = 'Escolha ao menos um indicador.'; $('fichas').innerHTML = ''; renderTabela([]); return; }
+    const aviso = $('avisoGrafico'); aviso.classList.add('hidden');
+    if (!ids.length) { limparGraficos(); $('statusGrafico').textContent = 'Escolha ao menos um indicador.'; $('fichas').innerHTML = ''; renderTabela([]); return; }
     $('statusGrafico').textContent = 'Carregando séries…';
     let series;
     try { series = await Promise.all(ids.map(obterSerie)); }
     catch (e) { $('statusGrafico').innerHTML = mensagemErro(e); return; }
+    if (M.escolhidos.length > ids.length) { aviso.textContent = `Mostrando só os ${ids.length} primeiros indicadores escolhidos.`; aviso.classList.remove('hidden'); }
 
-    const unidades = [...new Set(series.map((s) => s.unidade))];
-    if (unidades.length > 2) {
-        aviso.textContent = `Você escolheu ${unidades.length} unidades diferentes (${unidades.join('; ')}). O gráfico suporta até 2: mostrando só as séries das duas primeiras.`;
-        aviso.classList.remove('hidden');
-        series = series.filter((s) => unidades.slice(0, 2).includes(s.unidade));
-    }
-    const un = [...new Set(series.map((s) => s.unidade))];
-    const datasets = series.map((s, i) => ({
-        label: `${s.nome} (${s.unidade})`, data: filtrar(s.pontos).map((p) => ({ x: p.data, y: p.valor })),
-        borderColor: CORES[i % CORES.length], backgroundColor: CORES[i % CORES.length], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
-        tension: 0, stepped: s.id === 'selic' ? 'after' : false, yAxisID: un.indexOf(s.unidade) === 0 ? 'y' : 'y1', spanGaps: true,
-    }));
-    const escalas = {
-        x: { type: 'category', labels: undefined, ticks: { maxTicksLimit: 8 } },
-        y: { position: 'left', title: { display: true, text: un[0] } },
-    };
-    if (un[1]) escalas.y1 = { position: 'right', title: { display: true, text: un[1] }, grid: { drawOnChartArea: false } };
-    // eixo de tempo contínuo sem depender de adaptador de datas: usa rótulos ordenados da união das datas
-    const todasDatas = [...new Set(datasets.flatMap((d) => d.data.map((p) => p.x)))].sort();
-    datasets.forEach((d) => { const m = new Map(d.data.map((p) => [p.x, p.y])); d.data = todasDatas.map((x) => (m.has(x) ? m.get(x) : null)); });
-    escalas.x.ticks = { maxTicksLimit: 8, callback(v) { const d = this.getLabelForValue(v); return d ? d.slice(0, 7).split('-').reverse().join('/') : ''; } };
-    criar('grafico', {
-        type: 'line', data: { labels: todasDatas, datasets },
-        options: { interaction: { mode: 'index', intersect: false }, scales: escalas,
-            plugins: { tooltip: { callbacks: { title: (it) => fmtData(it[0].label) } } } },
+    // todos os gráficos usam as mesmas datas, para ficarem alinhados no tempo
+    const todasDatas = [...new Set(series.flatMap((s) => filtrar(s.pontos).map((p) => p.data)))].sort();
+    const grupos = new Map();
+    series.forEach((s, i) => {
+        const escala = escalaDe(s.unidade);
+        const m = new Map(filtrar(s.pontos).map((p) => [p.data, p.valor]));
+        if (!grupos.has(escala)) grupos.set(escala, []);
+        grupos.get(escala).push({
+            label: s.nome, data: todasDatas.map((x) => (m.has(x) ? m.get(x) : null)),
+            borderColor: CORES_LINHA[i], backgroundColor: CORES_LINHA[i], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
+            tension: 0, stepped: s.id === 'selic' || s.id === 'meta_inflacao' ? 'after' : false, spanGaps: true,
+        });
     });
-    const faltando = ids.length - series.length;
-    $('statusGrafico').textContent = `${todasDatas.length} datas no período${faltando ? ` · ${faltando} série(s) fora do gráfico por unidade` : ''}. As linhas ligam apenas os pontos publicados pela fonte, sem criar valores; a Selic aparece em degraus porque só muda nas reuniões do Copom.`;
+    limparGraficos();
+    [...grupos].forEach(([escala, datasets], n) => {
+        const caixa = document.createElement('div'); caixa.className = 'grafico';
+        const tela = document.createElement('canvas'); tela.id = `grafico${n}`; tela.setAttribute('role', 'img');
+        tela.setAttribute('aria-label', `Gráfico de linhas (${escala}): ${datasets.map((d) => d.label).join(', ')}`);
+        caixa.appendChild(tela); $('graficos').appendChild(caixa);
+        criar(tela.id, {
+            type: 'line', data: { labels: todasDatas, datasets },
+            options: { interaction: { mode: 'index', intersect: false },
+                scales: {
+                    x: { type: 'category', ticks: { maxTicksLimit: 8, callback(v) { const d = this.getLabelForValue(v); return d ? d.slice(0, 7).split('-').reverse().join('/') : ''; } } },
+                    y: { title: { display: true, text: escala } },
+                },
+                plugins: { tooltip: { callbacks: { title: (it) => fmtData(it[0].label) } } } },
+        });
+    });
+    const sinal = series.some((s) => /^(primario|nominal)/.test(s.id)) ? ' Nos resultados primário e nominal, valor positivo é déficit.' : '';
+    $('statusGrafico').textContent = `${todasDatas.length} datas no período. As linhas ligam apenas os pontos publicados pela fonte, sem criar valores; Selic e meta de inflação aparecem em degraus.${sinal}`;
     renderFichas(series);
     renderTabelaSeletor(series);
 }
