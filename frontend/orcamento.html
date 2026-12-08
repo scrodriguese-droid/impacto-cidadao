@@ -122,6 +122,31 @@
         .lrf-tab thead th { background: var(--fg); color: var(--papel); font: 800 .68rem/1.3 var(--fonte-texto); letter-spacing: .12em; text-transform: uppercase; }
         .lrf-tab tbody th { font: 800 .74rem/1.3 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
         .lrf-nota { margin-top: .6rem; font-size: .8rem; color: var(--muted); max-width: 80ch; }
+        /* quadro "hoje": situação das três leis antes das abas */
+        .hoje { margin-top: 1.1rem; border: 2px solid var(--fg); padding: .8rem .95rem; }
+        .hoje-titulo { font: 800 .78rem/1.3 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; }
+        .hoje ul { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .6rem; }
+        @media (min-width: 640px) { .hoje ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .hoje li { border-left: 4px solid var(--line); padding-left: .6rem; font-size: .82rem; line-height: 1.4; }
+        .hoje li .ciclo-dot { margin-right: .4rem; }
+        .hoje-mais { margin-top: .5rem; min-height: 2.75rem; padding: 0 .8rem; font-size: .85rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+        /* índice da aba 1 e blocos recolhíveis da LRF */
+        .indice { display: flex; gap: .4rem; overflow-x: auto; margin-top: .8rem; padding: .5rem 0; background: var(--papel); border-bottom: 2px solid var(--line); }
+        .indice a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .8rem; border: 2px solid var(--line); font-size: .8rem; font-weight: 700; }
+        .lrf { scroll-margin-top: 8.5rem; }
+        .lrf-det > summary { cursor: pointer; list-style: none; align-items: center; }
+        .lrf-det > summary::-webkit-details-marker { display: none; }
+        .lrf-det > summary::after { content: "+"; font-size: 1.3rem; font-weight: 800; }
+        .lrf-det[open] > summary::after { content: "−"; }
+        /* celular: cada linha da tabela vira um cartão */
+        @media (max-width: 600px) {
+            .lrf-tab { min-width: 0; }
+            .lrf-tab, .lrf-tab tbody, .lrf-tab tr, .lrf-tab th, .lrf-tab td { display: block; width: auto; }
+            .lrf-tab thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            .lrf-tab tr { border-bottom: 2px solid var(--line); }
+            .lrf-tab tbody th { white-space: normal; background: var(--papel-2); }
+            .lrf-tab td::before { content: attr(data-rot); display: block; font-size: .72rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+        }
     </style>
     <link rel="stylesheet" href="assets/brutalista.css">
 </head>
@@ -134,6 +159,12 @@
     <h1 class="text-2xl font-extrabold tracking-tight">Leis do orçamento: PPA, LDO e LOA</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Em que fase do planejamento o governo está e o que isso muda na prática. Fontes oficiais, sem estimativas nossas.</p>
 
+    <section class="hoje" id="hoje" aria-labelledby="tHoje">
+        <h2 id="tHoje" class="sr-only">Situação atual das leis do orçamento da União</h2>
+        <p class="hoje-titulo" aria-hidden="true">Hoje, no orçamento da União</p>
+        <div id="resHoje" aria-live="polite"><p class="text-sm text-slate-500 mt-2">Consultando as fontes oficiais…</p></div>
+    </section>
+
     <nav class="abas-orc" role="tablist" aria-label="Seções da página">
         <button type="button" role="tab" id="tab-regras" aria-controls="aba-regras" data-aba="regras">1 · Arcabouço orçamentário</button>
         <button type="button" role="tab" id="tab-votacao" aria-controls="aba-votacao" data-aba="votacao">2 · Ciclo orçamentário</button>
@@ -141,8 +172,13 @@
     </nav>
 
     <div id="aba-regras" role="tabpanel" aria-labelledby="tab-regras">
+    <nav class="indice sticky top-16 z-30" aria-label="Nesta aba">
+        <a href="#sec-tripe">Tripé PPA, LDO e LOA</a>
+        <a href="#sec-lrf">Lei de Responsabilidade Fiscal</a>
+        <a href="#sec-contradicoes">Contradições do orçamento</a>
+    </nav>
     <!-- ========================= 0. ARCABOUÇO: O TRIPÉ PPA-LDO-LOA ========================= -->
-    <section class="lrf mt-6" aria-labelledby="tArc">
+    <section id="sec-tripe" class="lrf mt-6" aria-labelledby="tArc">
         <p class="lrf-kicker">Base constitucional · Constituição, arts. 165 a 169</p>
         <h2 id="tArc" class="lrf-titulo">O tripé PPA, LDO e LOA</h2>
         <p class="lrf-lead">É o instrumento central de planejamento e execução financeira do Estado brasileiro. Na economia do setor público ele não funciona isolado: é uma espécie de &ldquo;sistema operacional&rdquo; dentro do qual as demais regras fiscais, as políticas econômicas e as restrições constitucionais se materializam.</p>
@@ -204,7 +240,7 @@
     </section>
 
     <!-- ========================= A. FUNDAMENTOS: A LRF ========================= -->
-    <section class="lrf mt-8" aria-labelledby="tLrf">
+    <section id="sec-lrf" class="lrf mt-8" aria-labelledby="tLrf">
         <p class="lrf-kicker">Regra infraconstitucional · as regras do jogo</p>
         <h2 id="tLrf" class="lrf-titulo">Lei de Responsabilidade Fiscal <span>(Lei Complementar 101/2000)</span></h2>
         <p class="lrf-lead">É o manual de regras que vale para União, estados e municípios: limita gastos e dívida e prevê consequências para quem não cumpre. O objetivo aqui é impedir que o governo prometa o que não pode pagar e controlar o maior gasto fixo do Estado: a folha de pagamento. Entender por que ela existe ajuda a ler o resto da página.</p>
@@ -222,7 +258,8 @@
         <h3 class="lrf-bloco"><b>2</b> As regras: os quatro blocos da lei</h3>
 
         <!-- BLOCO I -->
-        <div class="lrf-bl"><span class="lrf-bl-n">Bloco I</span><span class="lrf-bl-t">Planejamento e regras de gastos</span><span class="lrf-bl-a">arts. 1º a 28</span></div>
+        <details class="lrf-det">
+        <summary class="lrf-bl"><span class="lrf-bl-n">Bloco I</span><span class="lrf-bl-t">Planejamento e regras de gastos</span><span class="lrf-bl-a">arts. 1º a 28</span></summary>
         <div class="lrf-grade lrf-grade--2">
             <article class="lrf-cx lrf-cx--regra"><h4>Receita corrente líquida (RCL): a régua da lei</h4>
                 <p>Em vez de medir gastos pelo orçamento bruto (que inclui dinheiro que o governo só recolhe para repassar a outros), a RCL soma apenas as receitas próprias que realmente ficam no cofre daquele ente (União, Estado ou Município) nos últimos 12 meses. Os principais tetos da lei, como o da folha de pessoal e o da dívida, são calculados como uma porcentagem da RCL.</p></article>
@@ -247,7 +284,10 @@
         <div id="lrfRcl" class="cartazes mt-4" style="max-width:420px"></div>
 
         <!-- BLOCO II -->
-        <div class="lrf-bl"><span class="lrf-bl-n">Bloco II</span><span class="lrf-bl-t">Dívida e endividamento público</span><span class="lrf-bl-a">arts. 29 a 42</span></div>
+                </details>
+
+<details class="lrf-det">
+        <summary class="lrf-bl"><span class="lrf-bl-n">Bloco II</span><span class="lrf-bl-t">Dívida e endividamento público</span><span class="lrf-bl-a">arts. 29 a 42</span></summary>
         <p class="lrf-bl-obj">O objetivo aqui é impedir que governantes usem bancos públicos ou empréstimos de curto prazo para maquiar as contas e deixar “heranças malditas” para o próximo prefeito ou governador.</p>
         <div class="lrf-grade lrf-grade--2">
             <article class="lrf-cx lrf-cx--regra"><h4>Dívida de longo prazo × empréstimo curto</h4>
@@ -267,7 +307,10 @@
         </div>
 
         <!-- BLOCO III -->
-        <div class="lrf-bl"><span class="lrf-bl-n">Bloco III</span><span class="lrf-bl-t">Gestão patrimonial</span><span class="lrf-bl-a">arts. 43 a 47</span></div>
+                </details>
+
+<details class="lrf-det">
+        <summary class="lrf-bl"><span class="lrf-bl-n">Bloco III</span><span class="lrf-bl-t">Gestão patrimonial</span><span class="lrf-bl-a">arts. 43 a 47</span></summary>
         <p class="lrf-bl-obj">O objetivo aqui é impedir que o governo “venda os móveis da casa para pagar o supermercado” ou arrisque o dinheiro da aposentadoria dos servidores.</p>
         <div class="lrf-grade lrf-grade--2">
             <article class="lrf-cx lrf-cx--regra"><h4>Blindagem dos fundos de previdência (RPPS)</h4>
@@ -277,7 +320,10 @@
         </div>
 
         <!-- BLOCO IV -->
-        <div class="lrf-bl"><span class="lrf-bl-n">Bloco IV</span><span class="lrf-bl-t">Transparência, controle e fiscalização</span><span class="lrf-bl-a">arts. 48 a 75</span></div>
+                </details>
+
+<details class="lrf-det">
+        <summary class="lrf-bl"><span class="lrf-bl-n">Bloco IV</span><span class="lrf-bl-t">Transparência, controle e fiscalização</span><span class="lrf-bl-a">arts. 48 a 75</span></summary>
         <p class="lrf-bl-obj">De nada adiantam regras rígidas se ninguém conseguir fiscalizar as contas.</p>
         <div class="lrf-grade lrf-grade--2">
             <article class="lrf-cx lrf-cx--regra"><h4>Prestação de contas periódica</h4>
@@ -289,6 +335,8 @@
             <article class="lrf-cx lrf-cx--regra"><h4>Regra simplificada para pequenos municípios</h4>
                 <p>Cerca de 88% dos municípios brasileiros têm menos de 50 mil habitantes e equipes técnicas enxutas. Por isso, a LRF permite que eles publiquem o RGF e outros demonstrativos a cada 6 meses, em vez de a cada 4, reduzindo a burocracia sem abrir mão do controle (art. 63). A opção deixa de valer enquanto o município estourar os limites de pessoal ou de dívida.</p></article>
         </div>
+
+        </details>
 
         <h3 class="lrf-bloco"><b>3</b> A punição: o que acontece a quem descumpre</h3>
         <div class="lrf-tab-wrap"><table class="lrf-tab">
@@ -303,7 +351,7 @@
     </section>
 
     <!-- ========================= A2. CONTRADIÇÕES ESTRUTURAIS ========================= -->
-    <section class="lrf mt-8" aria-labelledby="tContra">
+    <section id="sec-contradicoes" class="lrf mt-8" aria-labelledby="tContra">
         <p class="lrf-kicker">O outro lado da conta</p>
         <h2 id="tContra" class="lrf-titulo">Contradições estruturais do orçamento público</h2>
         <p class="lrf-lead">O orçamento federal tem duas forças que puxam em direções opostas: regras que exigem equilíbrio das contas e gastos garantidos pela Constituição e por leis, que crescem por conta própria. Entender esse cabo de guerra explica por que o ajuste costuma cair sobre os mesmos itens.</p>
@@ -419,8 +467,8 @@ const ESFERAS = [
     { id: 'estado', rotulo: 'Estado', icone: 'fa-map' },
     { id: 'uniao', rotulo: 'União', icone: 'fa-flag' },
 ];
-const E = { municipio: lerPrefs().municipio || null, esfera: ler('ic_esfera_economia', 'municipio') };
-if (!ESFERAS.some((x) => x.id === E.esfera)) E.esfera = 'municipio';
+const E = { municipio: lerPrefs().municipio || null, esfera: ler('ic_esfera_economia', 'uniao') };
+if (!ESFERAS.some((x) => x.id === E.esfera)) E.esfera = 'uniao';
 const codigoEnte = () => {
     if (E.esfera === 'uniao') return 1;
     if (!E.municipio) return null;
@@ -735,12 +783,32 @@ function docCard(d) {
             <a class="underline text-brand-700 dark:text-brand-400" target="_blank" rel="noopener" href="${esc(urlSegura(d.url_tramitacao))}">Tramitação na Câmara</a></p></li>`;
 }
 
+/* uma consulta por ente: o quadro "hoje" e a aba do ciclo usam a mesma resposta */
+const _ciclos = {};
+function buscarCiclo(ente) {
+    return _ciclos[ente] || (_ciclos[ente] = api('/api/orcamento/ciclo/' + encodeURIComponent(ente)).catch((e) => { delete _ciclos[ente]; throw e; }));
+}
+
+async function carregarHoje() {
+    try {
+        const r = await buscarCiclo(1);
+        $('resHoje').innerHTML = `<ul>${r.linha_do_tempo.map((n) => `<li><b>${esc(n.tipo)}</b> ${esc(n.periodo)}<br>
+            <span class="ciclo-dot ciclo-dot--${esc(n.estado)}" aria-hidden="true"></span>${esc(n.estado_rotulo)}</li>`).join('')}</ul>
+            <button type="button" class="hoje-mais" id="hojeMais">Ver detalhes no ciclo orçamentário</button>`;
+        $('hojeMais').addEventListener('click', () => {
+            if (E.esfera !== 'uniao') { E.esfera = 'uniao'; guardar('ic_esfera_economia', E.esfera); atualizar(); }
+            abrirAba('votacao', true);
+            $('tab-votacao').focus();
+        });
+    } catch (e) { $('hoje').hidden = true; }
+}
+
 async function carregarCiclo() {
     const ente = codigoEnte();
     if (ente == null) { $('resCiclo').innerHTML = pedirCidade(); return; }
     $('resCiclo').innerHTML = carregando('Consultando as fontes oficiais (na primeira vez, o texto do projeto do orçamento é lido do PDF e pode levar alguns segundos)…');
     try {
-        const r = await api('/api/orcamento/ciclo/' + encodeURIComponent(ente));
+        const r = await buscarCiclo(ente);
         $('resCiclo').innerHTML = linhaDoTempo(r) + (r.esfera === 'uniao' ? '<div id="pontosLei" aria-live="polite"></div>' : cartaoLocal(r)) + detalhes(r);
         if (r.esfera === 'uniao') ligarPontos(r);
     } catch (e) { $('resCiclo').innerHTML = mensagemErro(e); }
@@ -753,6 +821,13 @@ function atualizar() {
     carregarCiclo();
 }
 atualizar();
+carregarHoje();
+
+/* rótulo de cada célula, para as tabelas virarem cartões no celular */
+document.querySelectorAll('.lrf-tab').forEach((t) => {
+    const cab = [...t.querySelectorAll('thead th')].map((th) => th.textContent);
+    t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((c, i) => { if (c.tagName === 'TD') c.dataset.rot = cab[i]; }));
+});
 
 /* ---------- abas: aprender (regras), acompanhar a votação, radar fiscal ---------- */
 const ABAS = ['regras', 'votacao', 'radar'];
