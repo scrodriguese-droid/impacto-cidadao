@@ -1367,3 +1367,17 @@ a.px-ponte span { font-size: .8rem; line-height: 1.4; opacity: .85; }
 
 
 .px-pil > .px-col { margin-top: 0 !important; }   /* a regra global "section + section" empurrava as colunas 2 e 3 */
+
+/* ---------- Bancadas temáticas: barra com marcos de votação e busca ---------- */
+.frente-total { font: 600 .9rem/1.4 var(--fonte-texto); letter-spacing: 0; }
+.frente-barra { position: relative; height: .75rem; margin: .8rem 0 .6rem; border: 1px solid var(--line); }
+.frente-fill { display: block; height: 100%; background: var(--vermelho); }
+.marco { position: absolute; top: -.3rem; bottom: -.3rem; border-left: 2px solid var(--fg); box-shadow: 0 0 0 1px var(--papel); }
+.marco--pec { border-left-style: dashed; }
+.frente-legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-bottom: .8rem; font-size: 13px; }
+.marco-chave { display: inline-block; height: .9rem; margin-right: .45rem; vertical-align: -2px; border-left: 2px solid var(--fg); }
+.marco-chave--pec { border-left-style: dashed; }
+.frente-partidos { display: flex; flex-wrap: wrap; gap: .1rem .9rem; list-style: none; padding: 0; font-size: 13px; }
+.busca-campo { display: flex; align-items: center; gap: .6rem; max-width: 20rem; padding: 0 .7rem; border: 2px solid var(--line); }
+.busca-campo:focus-within { outline: 2px solid var(--vermelho); outline-offset: 2px; }
+.busca-campo #busca-dep { flex: 1; min-width: 0; border: 0 !important; outline: 0 !important; }
