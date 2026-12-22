@@ -83,9 +83,43 @@
     ],
     "proposta_inicial": [
       {
-        "rotulo": "Limite de despesa primária (teto de gastos)",
+        "rotulo": "Teto e rigidez",
         "valor": "R$ 2.566,2 bi",
-        "texto": "7,26% acima do limite de 2026 (R$ 2.392,6 bi): inflação de 4,64% mais 2,5% de crescimento real, o máximo da regra fiscal."
+        "texto": "É o limite de despesa primária, 7,26% acima do de 2026. De cada R$ 100 de despesa primária, R$ 91,70 são obrigatórios (R$ 92,40 em 2026). Pessoal e encargos sociais somam R$ 509,5 bi."
+      },
+      {
+        "rotulo": "Estreia da Reforma Tributária",
+        "valor": "R$ 636,8 bi",
+        "texto": "É a arrecadação esperada da CBS, a nova contribuição sobre bens e serviços. O Imposto Seletivo, sobre produtos nocivos à saúde ou ao ambiente, soma R$ 42,0 bi. Um fundo compensa os Estados pela troca do IPI pelo Seletivo: R$ 33,8 bi."
+      },
+      {
+        "rotulo": "Investimentos e Novo PAC",
+        "valor": "R$ 111,41 bi",
+        "texto": "É o investimento em programações específicas, acima do piso legal de R$ 88,6 bi. O Novo PAC tem R$ 61,50 bi nos Orçamentos Fiscal e da Seguridade e R$ 94,96 bi nas estatais."
+      },
+      {
+        "rotulo": "Premissas da conta",
+        "lista": [
+          "Crescimento do PIB: 2,46%",
+          "Inflação (IPCA): 3,60%",
+          "Juros (Selic, média do ano): 12,53%",
+          "Dólar médio: R$ 5,22",
+          "Salário mínimo: R$ 1.741,00",
+          "Resultado para a meta: superávit de R$ 83,4 bi, para uma meta de R$ 73,2 bi"
+        ]
+      },
+      {
+        "rotulo": "Programas sociais e áreas",
+        "lista": [
+          "Bolsa Família: R$ 155,8 bi, para 19,8 milhões de famílias (antes das mudanças do Congresso)",
+          "Gás do Povo: R$ 7,6 bi, para 15,4 milhões de famílias",
+          "Despesa primária da Previdência: R$ 1.237,2 bi",
+          "Desenvolvimento e Assistência Social: R$ 324,3 bi",
+          "Saúde: R$ 286,7 bi",
+          "Educação: R$ 233,2 bi",
+          "Defesa: R$ 142,1 bi",
+          "Justiça e Segurança Pública: R$ 24,2 bi"
+        ]
       },
       {
         "rotulo": "Emendas parlamentares",
@@ -354,6 +388,19 @@
           "url": "https://www.congressonacional.leg.br/web/orcamento/acompanhe/orcamento-anual/-/loa/2027"
         }
       }
-    ]
+    ],
+    "fonte_proposta": {
+      "data": "Posição: proposta enviada em 31/08/2026.",
+      "links": [
+        {
+          "nome": "Mensagem Presidencial do PLOA 2027",
+          "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/ploa-2027/mensagem-presidencial.pdf/@@display-file/file"
+        },
+        {
+          "nome": "Informativo das consultorias da Câmara e do Senado",
+          "url": "https://www.congressonacional.leg.br/documents/150599582/159576811/Informativo_conjunto.pdf/9448d8dd-b0d1-454a-bcd1-33693eb57d3b"
+        }
+      ]
+    }
   }
 }

@@ -909,7 +909,8 @@ function itemInfo(i) {
 function blocoInicial(loa) {
     if (!loa || !loa.proposta_inicial) return '';
     const lim = loa.proposta_inicial[0];
-    return dobra('O que o Governo propôs', lim && lim.valor ? `limite de ${lim.valor}` : '', `<div class="pt-grade">${loa.proposta_inicial.map(itemInfo).join('')}</div>`);
+    return dobra('O que o Governo propôs', lim && lim.valor ? `limite de ${lim.valor}` : '', `<div class="pt-grade">${loa.proposta_inicial.map(itemInfo).join('')}</div>
+        ${loa.fonte_proposta ? `<p class="dado-nota">${esc(loa.fonte_proposta.data)} Fontes: ${loa.fonte_proposta.links.map((l) => linkExt(l.url, l.nome)).join(' · ')}</p>` : ''}`);
 }
 function blocoDivida(loa) {
     const d = loa && loa.regra_de_ouro;
