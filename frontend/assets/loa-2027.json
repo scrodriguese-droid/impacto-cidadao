@@ -1,15 +1,72 @@
 {
   "_como_atualizar": [
-    "Fonte unica do stepper da LOA, da linha do tempo, do placar e dos cards de impacto. So entra numero publicado em documento oficial, com o link em fonte.url.",
-    "Nova movimentacao: acrescente um item em historico_alteracoes (ou complete o que esta aguardando) e mude atualizado_em.",
+    "Fonte unica do stepper da LOA, da linha do tempo, do placar, das emendas e da regra de ouro. So entra numero publicado em documento oficial, com o link em fonte.url.",
+    "Nova movimentacao: acrescente um item em historico_alteracoes (ou complete o que esta aguardando), ajuste situacao_oficial e mude atualizado_em.",
     "status: concluido | em_andamento | aguardando | sem_registro. etapa: posicao em etapas, comecando em 0 (null = nao mexe no stepper).",
-    "placar (opcional, valores em R$ bilhoes): {\"rp2_bi\": 0, \"emendas_bi\": 0, \"saiu\": [{\"nome\": \"\", \"bi\": 0}], \"foi\": [{\"nome\": \"\", \"bi\": 0}]}. O placar compara o primeiro item que tem placar com o ultimo, entao o envio do Executivo precisa do seu.",
-    "impacto (opcional): {\"salario_minimo\": 0, \"saude_bi\": 0, \"educacao_basica_bi\": 0, \"merenda_bi\": 0}. Informe so o que mudou; o resto vem da etapa anterior (a primeira vem do PDF do projeto)."
+    "placar: cada item pode trazer {valores: {id: R$ bi}, aprox: [ids], saiu: [{nome, bi}], foi: [{nome, bi}]}. As linhas (ids) estao em placar_linhas. O placar compara o primeiro item que tem placar com o ultimo.",
+    "impacto (opcional): {salario_minimo, saude_bi, educacao_basica_bi, merenda_bi}. Informe so o que mudou; o resto vem da etapa anterior (a primeira vem do PDF do projeto)."
   ],
   "LOA_2027": {
     "proposicao": "PLN 24/2026",
     "atualizado_em": "2026-12-22",
     "etapas": ["Envio", "Emendas", "Relatório na CMO", "Plenário", "Sanção"],
+    "situacao_oficial": {
+      "data": "2026-12-22",
+      "estado": "aprovada",
+      "rotulo": "Aprovada no Congresso, aguarda sanção",
+      "texto": "Remetida à sanção do Presidente em 22/12/2026 (Mensagem CN nº 167/2026).",
+      "momento": "O Congresso Nacional aprovou o orçamento de 2027 (PLN 24/2026) em 17/12 e o enviou à sanção do Presidente em 22/12.",
+      "fonte": { "nome": "Página da LOA 2027, no Congresso Nacional", "url": "https://www.congressonacional.leg.br/web/orcamento/acompanhe/orcamento-anual/-/loa/2027" }
+    },
+    "documentos": [
+      { "nome": "Relatório Geral da CMO (Parecer nº 69/2026)", "url": "https://legis.senado.gov.br/sdleg-getter/documento/download/1c24b730-e754-4a43-9984-51b32f6db70c?ts=1797946673872&disposition=inline" },
+      { "nome": "Tramitação e documentos, no Congresso Nacional", "url": "https://www.congressonacional.leg.br/web/orcamento/acompanhe/orcamento-anual/-/loa/2027" }
+    ],
+    "placar_linhas": [
+      { "id": "total", "grupo": "Tamanho do orçamento", "nome": "Orçamentos Fiscal e da Seguridade", "desc": "receita e despesa, com a renovação da dívida" },
+      { "id": "fiscal", "grupo": "Tamanho do orçamento", "nome": "Orçamento Fiscal", "desc": "receita, com a renovação da dívida" },
+      { "id": "seguridade", "grupo": "Tamanho do orçamento", "nome": "Orçamento da Seguridade Social", "desc": "receita" },
+      { "id": "refin", "grupo": "Tamanho do orçamento", "nome": "Renovação da dívida", "desc": "não vira serviço público" },
+      { "id": "emendas_impositivas", "grupo": "Emendas parlamentares", "nome": "Individuais (RP 6) e de bancada (RP 7)", "desc": "execução obrigatória" },
+      { "id": "emendas_comissao", "grupo": "Emendas parlamentares", "nome": "De comissão (RP 8)", "desc": "execução não obrigatória" },
+      { "id": "emendas_adicionais", "grupo": "Emendas parlamentares", "nome": "Parcelas adicionais (RP 2 e RP 3)", "desc": "gestão do Executivo, sem garantia de execução" }
+    ],
+    "proposta_inicial": [
+      { "rotulo": "Orçamentos Fiscal e da Seguridade", "valor": "R$ 7.239,5 bi", "texto": "Receita e despesa no mesmo valor. Inclui R$ 2.185,7 bi de renovação da dívida; sem ela, R$ 5.053,8 bi." },
+      { "rotulo": "Limite de despesa primária (teto de gastos)", "valor": "R$ 2.566,2 bi", "texto": "7,26% acima do limite de 2026 (R$ 2.392,6 bi): inflação de 4,64% mais 2,5% de crescimento real, o máximo da regra fiscal." },
+      { "rotulo": "Meta de resultado primário", "valor": "Superávit de R$ 73,2 bi", "texto": "Tolerância até R$ 36,6 bi (0,25% do PIB). Vem da LDO 2027. Parte das despesas, como precatórios (R$ 59,2 bi), fica fora do cálculo da meta." },
+      { "rotulo": "Emendas parlamentares", "valor": "Cerca de R$ 45 bi", "texto": "Individuais e de bancada, no limite que a lei fixa para 2027 (R$ 28,6 bi e R$ 16,3 bi). A proposta não reservou valor para as emendas de comissão." }
+    ],
+    "regra_de_ouro": {
+      "titulo": "Dívida: regra de ouro e teto de gastos",
+      "intro": "A União não tem um teto de dívida fixado em lei. As travas são duas: a regra de ouro, que limita o crédito, e o limite de despesa.",
+      "itens": [
+        { "rotulo": "A regra de ouro", "texto": "A Constituição (art. 167, III) proíbe tomar dívida acima das despesas de capital, como obras e equipamentos. Para ir além, é preciso aprovação do Congresso por maioria absoluta." },
+        { "rotulo": "Despesas que dependem de crédito ainda não autorizado", "valor": "R$ 414,3 bi", "texto": "R$ 182,3 bi no Orçamento Fiscal e R$ 232,0 bi na Seguridade Social. A proposta do Governo trazia R$ 414,1 bi. Essas dotações só podem ser executadas depois de o Congresso aprovar o crédito." },
+        { "rotulo": "Como essas despesas são liberadas", "lista": ["Trocando a fonte por outras receitas, nos termos da LDO.", "Com um projeto de crédito suplementar aprovado por maioria absoluta do Congresso.", "Se a regra de ouro for suspensa, na forma do art. 167-E da Constituição."] },
+        { "rotulo": "Despesas condicionadas à inflação", "valor": "R$ 14,6 bi", "texto": "Só podem ser executadas se a inflação de 2026 confirmar a projeção. O Executivo pediu R$ 4,2 bi a mais, todos para o Bolsa Família." },
+        { "rotulo": "Teto de gastos: o que mudou com a EC 143/2026", "texto": "Como a dívida bruta subiu entre 2024 e 2025, o crescimento real da despesa em 2027 fica limitado a 1,8%, e não aos 2,5% usados no projeto, e as emendas parlamentares sofrem redução de 10%. Os órgãos precisarão bloquear as dotações que excederem o limite." }
+      ],
+      "fonte": { "nome": "Relatório Geral da CMO e texto do substitutivo", "url": "https://legis.senado.gov.br/sdleg-getter/documento/download/1c24b730-e754-4a43-9984-51b32f6db70c?ts=1797946673872&disposition=inline" }
+    },
+    "emendas": {
+      "intro": "O Congresso decide como parte do orçamento é gasta por meio de emendas. Elas têm siglas (RP) que indicam quem manda e se a execução é obrigatória.",
+      "linhas": [
+        { "nome": "Individuais (RP 6)", "bi": 28.5, "limite_bi": 28.6, "texto": "Deputados R$ 22,1 bi e senadores R$ 6,3 bi. Execução obrigatória." },
+        { "nome": "Bancada estadual (RP 7)", "bi": 16.3, "limite_bi": 16.3, "texto": "247 emendas. Execução obrigatória." },
+        { "nome": "Comissão (RP 8)", "bi": 12.7, "limite_bi": 12.7, "texto": "Câmara R$ 8,5 bi e Senado R$ 4,2 bi. Não é de execução obrigatória e a proposta do Governo não trazia valor." }
+      ],
+      "total_bi": 57.4,
+      "adicionais_bi": 11.3,
+      "total_com_adicionais_bi": 68.7,
+      "leitura": "As emendas de execução obrigatória ficaram no limite legal, perto dos R$ 45 bi da proposta. O aumento veio das emendas de comissão e de R$ 11,3 bi em parcelas adicionais (RP 2 e RP 3), que dependem do Executivo.",
+      "alertas": [
+        "Foram apresentadas 7.976 emendas à despesa: 6.297 de deputados, 1.387 de senadores, 247 de bancada e 45 de comissão.",
+        "A EC 143/2026 prevê redução de 10% do valor global das emendas na execução de 2027.",
+        "Por decisão do STF (ADPF 854), as emendas não podem crescer mais do que as despesas discricionárias do Executivo, o limite do arcabouço fiscal ou a receita corrente líquida, o que for menor. Catorze emendas de um senador foram suspensas por liminar do STF e declaradas inadmitidas."
+      ],
+      "fonte": { "nome": "Relatório Geral da CMO, tabela 4", "url": "https://legis.senado.gov.br/sdleg-getter/documento/download/1c24b730-e754-4a43-9984-51b32f6db70c?ts=1797946673872&disposition=inline" }
+    },
     "historico_alteracoes": [
       {
         "id": "ploa",
@@ -17,7 +74,11 @@
         "status": "concluido",
         "documento": "Proposta original (PLOA)",
         "data": "01/09/2026",
-        "resumo": "Texto inicial do Executivo: R$ 7,24 tri nos orçamentos Fiscal e da Seguridade (Educação básica R$ 93,6 bi, Merenda R$ 6,8 bi).",
+        "resumo": "Texto do Executivo: R$ 7,24 tri nos orçamentos Fiscal e da Seguridade, com superávit primário de R$ 73,2 bi e cerca de R$ 45 bi para emendas de execução obrigatória.",
+        "placar": {
+          "valores": { "total": 7239.465, "fiscal": 3197.097, "seguridade": 1856.693, "refin": 2185.675, "emendas_impositivas": 45, "emendas_comissao": 0 },
+          "aprox": ["emendas_impositivas"]
+        },
         "fonte": { "nome": "Texto do projeto", "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3176089" }
       },
       {
@@ -25,45 +86,79 @@
         "etapa": 1,
         "status": "concluido",
         "documento": "Emendas parlamentares (LEXOR)",
-        "data": "06/11 a 23/11/2026",
-        "resumo": "Prazo em que deputados e senadores apresentaram emendas ao projeto. Os totais por tipo (RP 6, RP 7 e RP 8) ainda não foram lançados aqui.",
+        "data": "A partir de 06/11/2026",
+        "resumo": "Deputados e senadores apresentaram 7.976 emendas à despesa.",
         "fonte": { "nome": "Tramitação na Câmara", "url": "https://www.camara.leg.br/propostas-legislativas/2645082" }
       },
       {
-        "id": "oficio-modificativo",
+        "id": "preliminar",
         "etapa": null,
-        "status": "sem_registro",
-        "documento": "Ofício modificativo",
-        "data": "",
-        "resumo": "O Executivo pode propor mudanças no próprio projeto por mensagem ao Congresso (Constituição, art. 166, § 5º). Nenhuma foi lançada aqui até agora."
+        "status": "concluido",
+        "documento": "Parecer preliminar da CMO",
+        "data": "26/11/2026",
+        "resumo": "Fixou as regras para o relator e aprovou um corte linear de cerca de R$ 2,1 bi em despesas discricionárias do Executivo, para abrir espaço a emendas.",
+        "fonte": { "nome": "Agência Brasil", "url": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-11/cmo-aprova-relatorio-do-orcamento-de-2027-com-corte-de-r-209-bilhoes" }
+      },
+      {
+        "id": "ajustes-executivo",
+        "etapa": null,
+        "status": "concluido",
+        "documento": "Ajustes pedidos pelo Executivo",
+        "data": "07/12 e 11/12/2026",
+        "resumo": "Em dois ofícios, o Governo pediu cancelar R$ 58,3 bi e acrescentar R$ 42,5 bi, entre eles o reajuste do Bolsa Família (R$ 16,7 bi) e o Desenrola 3.0 (R$ 5,0 bi). O relator cortou R$ 15,5 dos R$ 15,8 bi pedidos em despesas discricionárias.",
+        "fonte": { "nome": "Relatório Geral da CMO", "url": "https://legis.senado.gov.br/sdleg-getter/documento/download/1c24b730-e754-4a43-9984-51b32f6db70c?ts=1797946673872&disposition=inline" }
       },
       {
         "id": "relatorio-cmo",
         "etapa": 2,
         "status": "concluido",
-        "documento": "Relatório na CMO",
-        "data": "Até 17/12/2026",
-        "resumo": "A Comissão Mista de Orçamento deixou o projeto. Em 17/12 ele foi encaminhado ao Congresso Nacional e a situação passou a \"Pronta para Pauta\". Os valores do parecer ainda não foram lançados aqui.",
-        "fonte": { "nome": "Tramitação na Câmara", "url": "https://www.camara.leg.br/propostas-legislativas/2645082" }
+        "documento": "Relatório Geral e votação na CMO",
+        "data": "16 e 17/12/2026",
+        "resumo": "A CMO aprovou o relatório final do senador Eduardo Braga, contra um voto. Total de R$ 7.291,9 bi (R$ 52,5 bi a mais que a proposta). A meta de superávit é cumprida, com R$ 108,5 bi projetados.",
+        "placar": {
+          "valores": { "total": 7291.918, "fiscal": 3247.191, "seguridade": 1859.051, "refin": 2185.675, "emendas_impositivas": 44.768, "emendas_comissao": 12.677, "emendas_adicionais": 11.3 },
+          "saiu": [
+            { "nome": "Despesas discricionárias do Executivo", "bi": 15.5 },
+            { "nome": "Benefícios previdenciários (reestimativa)", "bi": 15.0 },
+            { "nome": "Compensação previdenciária", "bi": 5.3 },
+            { "nome": "Benefícios assistenciais (reavaliações)", "bi": 2.8 },
+            { "nome": "Pessoal (reestimativa)", "bi": 2.2 },
+            { "nome": "Transferências da LC 176/2020", "bi": 2.0 },
+            { "nome": "Proex", "bi": 0.5 }
+          ],
+          "foi": [
+            { "nome": "Bolsa Família (reajuste de 15,04%)", "bi": 16.7 },
+            { "nome": "Investimentos estruturantes (R$ 10 bi vieram do Eco Invest)", "bi": 13.0 },
+            { "nome": "Desenrola Brasil 3.0", "bi": 5.0 },
+            { "nome": "Saúde, com recursos do Fundo Social", "bi": 3.0 },
+            { "nome": "FNDCT (bolsas e formação)", "bi": 2.0 },
+            { "nome": "INSS (sistemas e apoio)", "bi": 1.8 },
+            { "nome": "Pé-de-Meia Universitário (reserva, depende de lei)", "bi": 1.75 },
+            { "nome": "PixMEI (reserva)", "bi": 1.25 },
+            { "nome": "Farmácia Popular (recomposição)", "bi": 0.8 }
+          ],
+          "nota": "Valores dos ajustes pedidos pelo Executivo e acatados pelo relator. Não somam zero: a receita foi reestimada em R$ 31,5 bi líquidos e o total do orçamento subiu R$ 52,5 bi."
+        },
+        "fonte": { "nome": "Relatório Geral da CMO", "url": "https://legis.senado.gov.br/sdleg-getter/documento/download/1c24b730-e754-4a43-9984-51b32f6db70c?ts=1797946673872&disposition=inline" }
       },
       {
         "id": "plenario",
         "etapa": 3,
-        "status": "em_andamento",
+        "status": "concluido",
         "documento": "Votação no Plenário do Congresso",
-        "data": "Até 22/12/2026",
-        "resumo": "O projeto está pronto para entrar na pauta. Aqui entra o comparativo final: proposto pelo Governo contra aprovado pelo Congresso.",
-        "proximo": "Deputados e senadores votam o orçamento em sessão do Congresso Nacional; o prazo é 22/12.",
-        "fonte": { "nome": "Tramitação na Câmara", "url": "https://www.camara.leg.br/propostas-legislativas/2645082" }
+        "data": "17/12/2026",
+        "resumo": "Em sessão conjunta, Câmara e Senado aprovaram o substitutivo com um adendo de Plenário. Os valores do adendo ainda não foram lançados aqui.",
+        "fonte": { "nome": "Página da LOA 2027, no Congresso", "url": "https://www.congressonacional.leg.br/web/orcamento/acompanhe/orcamento-anual/-/loa/2027" }
       },
       {
         "id": "sancao",
         "etapa": 4,
         "status": "aguardando",
         "documento": "Sanção presidencial",
-        "data": "",
-        "resumo": "O Presidente sanciona a lei, com ou sem vetos.",
-        "proximo": "O texto aprovado vai à sanção do Presidente, que pode vetar trechos."
+        "data": "Remetida em 22/12/2026",
+        "resumo": "O Congresso enviou o texto à Casa Civil em 22/12. O Presidente pode sancionar ou vetar trechos.",
+        "proximo": "O Presidente sanciona a lei, com ou sem vetos, e ela é publicada.",
+        "fonte": { "nome": "Página da LOA 2027, no Congresso", "url": "https://www.congressonacional.leg.br/web/orcamento/acompanhe/orcamento-anual/-/loa/2027" }
       }
     ]
   }

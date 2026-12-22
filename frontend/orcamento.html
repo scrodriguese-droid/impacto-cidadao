@@ -133,6 +133,15 @@
         .filme-resumo { font-size: .82rem; line-height: 1.5; }
         .filme-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .4rem; font-size: .76rem; }
         .filme-etapa { min-height: 2.75rem; padding: 0 .7rem; font: 800 .64rem/1.2 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; border: 2px solid var(--fg); background: transparent; color: var(--fg); cursor: pointer; }
+        .placar-grupo { margin-top: 1.1rem; font: 800 .66rem/1.3 var(--fonte-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+        .placar-grupo:first-of-type { margin-top: .4rem; }
+        .placar-2 { display: grid; gap: .9rem; margin-top: .8rem; }
+        @media (min-width: 700px) { .placar-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .placar-2 > div { border: 2px solid var(--line); padding: .7rem .85rem; }
+        .placar-2 ul { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .3rem; font-size: .8rem; line-height: 1.4; }
+        .placar-2 li b { white-space: nowrap; }
+        .alertas { margin: .5rem 0 0 1.1rem; padding: 0; list-style: disc; font-size: .82rem; line-height: 1.5; max-width: 76ch; }
+        .alertas li { margin-top: .3rem; }
         .filme-etapa[aria-pressed="true"] { background: var(--fg) !important; color: var(--papel) !important; }
         .pt-grade { display: grid; gap: .8rem; margin-top: .8rem; }
         @media (min-width: 760px) { .pt-grade { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } }
@@ -692,6 +701,11 @@ function stepper(p) {
 }
 
 const linkExt = (url, texto) => `<a class="underline text-brand-700 dark:text-brand-400" target="_blank" rel="noopener" href="${esc(urlSegura(url))}">${esc(texto)}</a>`;
+/* a API da Câmara demora a refletir a votação: a situação oficial da LOA vem do arquivo, que cita o Congresso */
+function estadoLoa(n, loa) {
+    const so = n.tipo === 'LOA' && !(n.projeto && n.projeto.virou_lei) && loaDe(loa, n.proposicao) && loa.situacao_oficial;
+    return so ? { estado: so.estado, rotulo: so.rotulo } : { estado: n.estado, rotulo: n.estado_rotulo };
+}
 function dadosDoProjeto(n) {
     const p = n.projeto;
     let h = n.detalhe ? `<p class="ciclo-det">${esc(n.detalhe)}</p>` : '';
@@ -716,7 +730,7 @@ function explicaTotal(pr) {
     if (t.receita_total && t.receita_total > t.fiscal_e_seguridade) txt += ` O artigo da lei que estima a receita cita ${reaisCurto(t.receita_total)}; a diferença, ${reaisCurto(t.receita_total - t.fiscal_e_seguridade)}, fica fora desses dois orçamentos.`;
     return txt;
 }
-function dadosLoa(r, n) {
+function dadosLoa(r, n, loa) {
     const pr = r.proposta, p = n.projeto;
     if (!pr) return dadosDoProjeto(n);
     const t = pr.resumo && pr.resumo.totais, im = pr.resumo ? impactoBase(pr.resumo) : {};
@@ -730,10 +744,13 @@ function dadosLoa(r, n) {
         <dd>Renovação da dívida: <b>${esc(reaisCurto(t.refinanciamento_divida))}</b> (${part(t.refinanciamento_divida)})</dd></dl>
         <dl class="dado"><dt>Sem a renovação da dívida</dt><dd><b>${esc(reaisCurto(total - t.refinanciamento_divida))}</b>: o que de fato financia órgãos, benefícios e investimentos.</dd></dl>
         ${im.salario_minimo ? `<dl class="dado"><dt>Salário mínimo previsto</dt><dd>${esc(brl(im.salario_minimo))}</dd></dl>` : ''}` : '';
-    return `${numeros}${p && p.ultima_movimentacao ? `<dl class="dado"><dt>Último andamento · ${esc(dataBr(p.ultima_movimentacao))}</dt><dd>${esc(p.despacho || p.situacao)}</dd></dl>` : ''}
-        <dl class="dado"><dt>Documentos</dt><dd>${linkExt(pr.url_texto, 'Projeto de lei e Mensagem Presidencial')}</dd>
-        <dd>${linkExt(pr.url_tramitacao, 'Tramitação e pareceres, na Câmara')}</dd>
-        <dd>${linkExt('https://www2.camara.leg.br/orcamento-da-uniao/raio-x-do-orcamento', 'Raio-X do Orçamento, da Câmara')}</dd></dl>`;
+    const so = loa && loa.situacao_oficial;
+    const andamento = so ? `<dl class="dado"><dt>Último andamento · ${esc(dataBr(so.data))}</dt><dd>${esc(so.texto)} O Plenário do Congresso aprovou o texto em 17/12.</dd></dl>`
+        : p && p.ultima_movimentacao ? `<dl class="dado"><dt>Último andamento · ${esc(dataBr(p.ultima_movimentacao))}</dt><dd>${esc(p.despacho || p.situacao)}</dd></dl>` : '';
+    const docs = [{ nome: 'Projeto de lei e Mensagem Presidencial', url: pr.url_texto }, ...(loa && loa.documentos ? loa.documentos : [{ nome: 'Tramitação e pareceres, na Câmara', url: pr.url_tramitacao }]),
+        { nome: 'Raio-X do Orçamento, da Câmara', url: 'https://www2.camara.leg.br/orcamento-da-uniao/raio-x-do-orcamento' }];
+    return `${numeros}${andamento}
+        <dl class="dado"><dt>Documentos</dt>${docs.map((d) => `<dd>${linkExt(d.url, d.nome)}</dd>`).join('')}</dl>`;
 }
 function alternador(id, abas) {
     return `<div class="seg" role="tablist">${abas.map((a, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(a[0])}</button>`).join('')}</div>
@@ -762,19 +779,23 @@ function ligarAlternadores(raiz) {
 function linhaDoTempo(r, loa) {
     const uniao = r.esfera === 'uniao';
     const nos = r.linha_do_tempo.map((n) => {
-        const dados = !uniao ? dadosDoProjeto(n) : n.tipo === 'LOA' ? dadosLoa(r, n) : `<div data-pontos="${esc(n.tipo)}">${dadosDoProjeto(n)}</div>`;
+        const dados = !uniao ? dadosDoProjeto(n) : n.tipo === 'LOA' ? dadosLoa(r, n, loaDe(loa, n.proposicao)) : `<div data-pontos="${esc(n.tipo)}">${dadosDoProjeto(n)}</div>`;
         // cinco linhas por cartão (nome, estado, etapas, dados ou a lei, fonte): assim as três colunas se alinham
+        const est = estadoLoa(n, loa);
         return `<li class="ciclo-no">
             <p class="ciclo-cab font-bold"><span><i class="fa-solid ${IC_TIPO[n.tipo] || 'fa-file'} mr-1.5 text-slate-400" aria-hidden="true"></i>${esc(n.tipo)} <span class="font-normal text-sm">${esc(n.periodo)}</span></span></p>
-            <p class="ciclo-estado"><span class="ciclo-dot ciclo-dot--${esc(n.estado)}" aria-hidden="true"></span>${esc(n.estado_rotulo)}</p>
+            <p class="ciclo-estado"><span class="ciclo-dot ciclo-dot--${esc(est.estado)}" aria-hidden="true"></span>${esc(est.rotulo)}</p>
             ${stepper(uniao ? passosDe(n, loa) : null)}
             <div class="ciclo-corpo">${alternador('ciclo-' + String(n.tipo).toLowerCase(), [['Dados', dados], ['A lei', anatomiaCiclo(n.tipo)]])}</div>
             <p class="ciclo-link text-xs">${n.url_tramitacao ? `Fonte: ${linkExt(n.url_tramitacao, n.proposicao + ', na Câmara')}` : ''}</p></li>`;
     });
+    const loaR = r.proposta ? loaDe(loa, r.proposta.proposicao) : null;
+    const so = uniao && loaR && loaR.situacao_oficial;
+    const momento = so ? `${so.momento} ${/O orçamento de \d{4} está em execução/.test(r.momento) ? r.momento.slice(Math.max(0, r.momento.search(/O orçamento de \d{4} está em execução/))) : ''}`.trim() : r.momento;
     return `<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-4">
         <p class="font-bold"><i class="fa-solid fa-calendar-days mr-1.5 text-brand-600" aria-hidden="true"></i>Linha do tempo · ${esc(r.agora.rotulo)}</p>
         <ol class="ciclo mt-3">${nos.join('')}</ol>
-        <p class="mt-3 text-sm"><b>Momento:</b> ${esc(r.momento)}</p></div>${comparacaoMeta((r.comparacao_lei || {}).meta_primaria)}`;
+        <p class="mt-3 text-sm"><b>Momento:</b> ${esc(momento)}</p></div>${comparacaoMeta((r.comparacao_lei || {}).meta_primaria)}`;
 }
 
 /* números do PPA e da LDO chegam depois, lidos do texto oficial; se falhar, o cartão fica com a situação da tramitação */
@@ -793,28 +814,49 @@ function preencherPontos(r) {
 /* ---------- o filme da votação: placar Governo x Congresso e linha do tempo ---------- */
 const STATUS_FILME = { concluido: 'Concluído', em_andamento: 'Em andamento', aguardando: 'Aguardando', sem_registro: 'Sem registro' };
 const biFilme = (v) => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} bi`;
-function placarFilme(h) {
+const biLista = (v) => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} bi`;
+function placarFilme(loa) {
+    const h = loa.historico_alteracoes, defs = loa.placar_linhas || [];
     const fotos = h.filter((x) => x.placar);
-    const linhas = [['rp2_bi', 'Despesas dos ministérios', 'RP 2, de escolha do Executivo'], ['emendas_bi', 'Emendas parlamentares', 'RP 6 individuais, RP 7 de bancada e RP 8 de comissão']];
     if (fotos.length < 2) {
         return `<p class="filme-h">O placar ainda não abriu</p>
-            <p class="filme-txt">Ele compara o que o Governo enviou com o texto alterado pelo Congresso. Os valores entram aqui quando houver documento oficial com os dois lados, como o relatório da CMO ou o texto aprovado.</p>
-            ${linhas.map(([, nome, desc]) => `<div class="placar-linha"><p><b>${esc(nome)}</b> (${esc(desc)})</p><p class="placar-vazio">Enviado e saldo atual: aguardando documento oficial.</p></div>`).join('')}`;
+            <p class="filme-txt">Ele compara o que o Governo enviou com o texto alterado pelo Congresso. Os valores entram aqui quando houver documento oficial com os dois lados.</p>`;
     }
-    const de = fotos[0].placar, ult = fotos[fotos.length - 1], para = ult.placar;
-    const barras = linhas.filter(([k]) => de[k] != null && para[k] != null).map(([k, nome, desc]) => {
-        const dif = para[k] - de[k], sinal = dif > 0 ? '+' : dif < 0 ? '−' : '';
-        const max = Math.max(de[k], para[k]) || 1;
-        const varPct = de[k] ? ` (${sinal}${Math.abs(dif / de[k] * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% em relação ao enviado)` : '';
-        return `<div class="placar-linha"><p><b>${esc(nome)}</b> (${esc(desc)})</p>
-            <p>Enviado: ${biFilme(de[k])}. Diferença: ${sinal}${biFilme(Math.abs(dif))}. <b>Atual: ${biFilme(para[k])}</b></p>
-            <div class="placar-barra" aria-hidden="true"><span style="width:${(para[k] / max * 100).toFixed(1)}%"></span></div>
-            <p>${biFilme(para[k])}${esc(varPct)}</p></div>`;
-    }).join('');
-    const lista = (rot, xs, sinal) => (xs && xs.length ? `<p class="filme-txt"><b>${rot}:</b> ${xs.map((x) => `${esc(x.nome)} (${sinal}${biFilme(Math.abs(x.bi))})`).join(', ')}</p>` : '');
-    return `<p class="filme-h">Como o orçamento mudou na tramitação</p>${barras}
-        ${lista('De onde saiu', para.saiu, '−')}${lista('Para onde foi', para.foi, '+')}
-        <p class="dado-nota">Posição em: ${esc(ult.documento)}.${ult.fonte ? ' Fonte: ' + linkExt(ult.fonte.url, ult.fonte.nome) : ''}</p>`;
+    const a = fotos[0], b = fotos[fotos.length - 1], de = a.placar.valores, para = b.placar.valores, aprox = a.placar.aprox || [];
+    const linha = (d) => {
+        const v0 = de[d.id], v1 = para[d.id], temAntes = v0 != null;
+        const antes = v0 ? `${aprox.includes(d.id) ? 'cerca de ' : ''}${biFilme(v0)}` : 'sem valor reservado';
+        const dif = temAntes ? v1 - v0 : null, sinal = dif > 0.05 ? '+' : dif < -0.05 ? '−' : '';
+        const pct = v0 > 0 && Math.abs(dif) >= 0.05 ? ` (${sinal}${Math.abs(dif / v0 * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)` : '';
+        const max = Math.max(v0 || 0, v1) || 1;
+        return `<div class="placar-linha"><p><b>${esc(d.nome)}</b> <span class="placar-vazio">· ${esc(d.desc)}</span></p>
+            <p>Governo enviou: ${esc(antes)}.${temAntes ? ` Diferença: ${Math.abs(dif) < 0.05 ? 'nenhuma' : sinal + biFilme(Math.abs(dif)) + pct}.` : ''}</p>
+            <div class="placar-barra" aria-hidden="true"><span style="width:${(v1 / max * 100).toFixed(1)}%"></span></div>
+            <p><b>Texto do relator (CMO): ${esc(biFilme(v1))}</b></p></div>`;
+    };
+    const grupos = [...new Set(defs.map((d) => d.grupo))];
+    const corpo = grupos.map((g) => `<h5 class="placar-grupo">${esc(g)}</h5>${defs.filter((d) => d.grupo === g && para[d.id] != null).map(linha).join('')}`).join('');
+    const lista = (xs, sinal) => `<ul>${xs.map((x) => `<li>${esc(x.nome)}: <b>${sinal}${esc(biLista(x.bi))}</b></li>`).join('')}</ul>`;
+    const rema = b.placar.saiu || b.placar.foi
+        ? `<h5 class="placar-grupo">Principais remanejamentos</h5><div class="placar-2">
+            <div><p class="filme-h">De onde saiu</p>${lista(b.placar.saiu || [], '−')}</div>
+            <div><p class="filme-h">Para onde foi</p>${lista(b.placar.foi || [], '+')}</div></div>
+            ${b.placar.nota ? `<p class="dado-nota">${esc(b.placar.nota)}</p>` : ''}` : '';
+    return `<p class="filme-h">Como o orçamento mudou na tramitação</p>${corpo}${rema}
+        <p class="dado-nota">Posição em: ${esc(b.documento)}. O Plenário aprovou esse texto com um adendo, cujos valores ainda não foram lançados aqui.${b.fonte ? ' Fonte: ' + linkExt(b.fonte.url, b.fonte.nome) : ''}</p>`;
+}
+function emendasFilme(loa) {
+    const e = loa.emendas;
+    if (!e) return '<p class="filme-txt">Os valores das emendas ainda não foram lançados.</p>';
+    const max = Math.max(...e.linhas.map((x) => x.limite_bi || x.bi), 1);
+    const linhas = e.linhas.map((x) => `<div class="placar-linha"><p><b>${esc(x.nome)}</b>: ${esc(biFilme(x.bi))}</p>
+        <div class="placar-barra" aria-hidden="true"><span style="width:${(x.bi / max * 100).toFixed(1)}%"></span></div>
+        <p class="placar-vazio">${esc(x.texto)}</p></div>`).join('');
+    return `<p class="filme-h">Emendas parlamentares: quanto o Congresso destinou</p><p class="filme-txt">${esc(e.intro)}</p>${linhas}
+        <div class="placar-linha"><p><b>Total com identificador próprio: ${esc(biFilme(e.total_bi))}.</b> Somadas as parcelas adicionais (RP 2 e RP 3, ${esc(biFilme(e.adicionais_bi))}): <b>${esc(biFilme(e.total_com_adicionais_bi))}</b>.</p></div>
+        <div class="lrf-conclusao"><h4>O que mudou</h4><p>${esc(e.leitura)}</p></div>
+        <ul class="alertas">${e.alertas.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <p class="dado-nota">Fonte: ${linkExt(e.fonte.url, e.fonte.nome)}</p>`;
 }
 function filmeVotacao(loa) {
     if (!loa) return '';
@@ -824,8 +866,26 @@ function filmeVotacao(loa) {
         <div><p class="filme-resumo">${esc(x.resumo)}</p>
             <div class="filme-acoes">${x.status === 'concluido' || x.status === 'em_andamento' ? `<button type="button" class="filme-etapa" data-i="${i}" aria-pressed="false">Ver o impacto nesta etapa</button>` : ''}${x.fonte ? linkExt(x.fonte.url, x.fonte.nome) : ''}</div></div></li>`).join('')}</ol>`;
     return `<section class="filme" aria-labelledby="tFilme"><h4 class="bolso-titulo" id="tFilme">O filme da votação: o que mudou no caminho</h4>
-        ${alternador('filme', [['1. Placar: Governo x Congresso', placarFilme(h)], ['2. Linha do tempo', linhas]])}
+        ${alternador('filme', [['1. Placar: Governo x Congresso', placarFilme(loa)], ['2. Emendas', emendasFilme(loa)], ['3. Linha do tempo', linhas]])}
         <p class="dado-nota">Atualizado em ${esc(dataBr(loa.atualizado_em))}.</p></section>`;
+}
+
+/* a proposta em detalhe e a questão da dívida, em cartões */
+function itemInfo(i) {
+    const cab = `<p class="pt-rot">${esc(i.rotulo)}</p>`;
+    if (i.lista) return `<div class="pt-item">${cab}<ol class="pt-lista">${i.lista.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
+    return `<div class="pt-item">${cab}${i.valor ? `<p class="pt-num">${esc(i.valor)}</p>` : ''}<p class="pt-txt">${esc(i.texto)}</p></div>`;
+}
+function blocoInicial(loa) {
+    if (!loa || !loa.proposta_inicial) return '';
+    return `<h4 class="bolso-titulo">O que o Governo propôs, em detalhe</h4><div class="pt-grade">${loa.proposta_inicial.map(itemInfo).join('')}</div>`;
+}
+function blocoDivida(loa) {
+    const d = loa && loa.regra_de_ouro;
+    if (!d) return '';
+    return `<h4 class="bolso-titulo">${esc(d.titulo)}</h4><p class="filme-txt">${esc(d.intro)}</p>
+        <div class="pt-grade">${d.itens.map(itemInfo).join('')}</div>
+        <p class="dado-nota">Fonte: ${linkExt(d.fonte.url, d.fonte.nome)}</p>`;
 }
 
 /* cards "impacto no seu bolso" na posição de uma etapa: parte do PDF do projeto e aplica o que cada etapa mudou */
@@ -904,17 +964,19 @@ function cartaoProposta(r, loa) {
     const refin = t.refinanciamento_divida != null && total ? pctDe(t.refinanciamento_divida) : null;
     const aviso = refin != null ? `<p class="mt-3 text-sm" style="max-width:70ch">Cerca de <b>${esc(refin.toLocaleString('pt-BR', { maximumFractionDigits: 0 }))}%</b> do total é só a dívida sendo renovada. Esse dinheiro não vira escola, posto de saúde nem benefício. <a class="underline" href="financiamento.html">Entender melhor</a>.</p>` : '';
 
+    const so = loa && loa.situacao_oficial;
     return cartao(`<h3 class="font-bold">O que muda para você: orçamento para ${esc(pr.ementa_ano)}</h3>
-        <p class="text-xs text-slate-500" title="Situação oficial: ${esc(pr.situacao)}">Ainda em votação no Congresso. ${(pr.situacao || '').match(/(\d{2}\/\d{2}\/\d{4})/) ? 'Última movimentação em ' + esc(pr.situacao.match(/(\d{2}\/\d{2}\/\d{4})/)[1]) + '.' : ''}</p>
+        <p class="text-xs text-slate-500" title="Situação oficial: ${esc(pr.situacao)}">${so ? `${esc(so.rotulo)}. ${esc(so.texto)} Os números até o filme da votação são os da proposta original; o que o Congresso mudou vem depois.` : `Ainda em votação no Congresso. ${(pr.situacao || '').match(/(\d{2}\/\d{2}\/\d{4})/) ? 'Última movimentação em ' + esc(pr.situacao.match(/(\d{2}\/\d{2}\/\d{4})/)[1]) + '.' : ''}`}</p>
         <div class="mt-4"><p class="text-xs text-slate-500">Proposta do Governo para ${esc(pr.ementa_ano)}, somando tudo o que se pretende arrecadar e gastar</p>
             <p class="text-3xl font-extrabold">${esc(reaisCurto(total))}</p>
             <p class="text-sm mt-1" style="max-width:70ch">${esc(explicaTotal(pr))}</p></div>
         <h4 class="bolso-titulo">Para onde vai o dinheiro</h4>${bolo}${aviso}
+        ${blocoInicial(loa)}${blocoDivida(loa)}
         ${filmeVotacao(loa)}
         <h4 class="bolso-titulo">Impacto direto no seu bolso</h4><div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>
-        <p class="prazo"><b>Prazo:</b> o Congresso precisa votar o orçamento até <b>22 de dezembro</b>, fim do ano legislativo.</p>
+        ${so ? '<p class="prazo"><b>Próximo passo:</b> o Presidente da República sanciona a lei, com ou sem vetos, e ela é publicada.</p>' : '<p class="prazo"><b>Prazo:</b> o Congresso precisa votar o orçamento até <b>22 de dezembro</b>, fim do ano legislativo.</p>'}
         ${links}
-        <p class="text-[11px] text-slate-400 mt-2">São os números da proposta do Governo: o Congresso pode alterá-la antes de aprovar.</p>`, 'mt-4');
+        <p class="text-[11px] text-slate-400 mt-2">${so ? 'Os cards e o total acima são os da proposta original do Governo. O texto aprovado pelo Congresso mudou parte dos valores: veja o filme da votação.' : 'São os números da proposta do Governo: o Congresso pode alterá-la antes de aprovar.'}</p>`, 'mt-4');
 }
 
 function cartaoLocal(r) {
@@ -966,9 +1028,9 @@ function buscarCiclo(ente) {
 
 async function carregarHoje() {
     try {
-        const r = await buscarCiclo(1);
-        $('resHoje').innerHTML = `<ul>${r.linha_do_tempo.map((n) => `<li><b>${esc(n.tipo)}</b> ${esc(n.periodo)}<br>
-            <span class="ciclo-dot ciclo-dot--${esc(n.estado)}" aria-hidden="true"></span>${esc(n.estado_rotulo)}</li>`).join('')}</ul>
+        const [r, loa] = await Promise.all([buscarCiclo(1), buscarLoa()]);
+        $('resHoje').innerHTML = `<ul>${r.linha_do_tempo.map((n) => { const est = estadoLoa(n, loa); return `<li><b>${esc(n.tipo)}</b> ${esc(n.periodo)}<br>
+            <span class="ciclo-dot ciclo-dot--${esc(est.estado)}" aria-hidden="true"></span>${esc(est.rotulo)}</li>`; }).join('')}</ul>
             <button type="button" class="hoje-mais" id="hojeMais">Ver detalhes no ciclo orçamentário</button>`;
         $('hojeMais').addEventListener('click', () => {
             if (E.esfera !== 'uniao') { E.esfera = 'uniao'; guardar('ic_esfera_economia', E.esfera); atualizar(); }
