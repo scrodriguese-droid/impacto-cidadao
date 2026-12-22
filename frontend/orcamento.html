@@ -708,16 +708,27 @@ function dadosPontos(d, n) {
         : linkExt(d.url_texto, 'Texto e anexos (metas e riscos fiscais)');
     return `${corpo}<p class="dado-nota">${esc(d.aviso)}</p><p class="dado-nota">${links}</p>`;
 }
+function explicaTotal(pr) {
+    const x = pr.resumo, t = x && x.totais, c = pr.comparacao;
+    if (!t || !t.fiscal_e_seguridade) return '';
+    let txt = 'É quanto o Governo estima arrecadar e autoriza gastar nos Orçamentos Fiscal e da Seguridade Social: receita e despesa fecham no mesmo valor.';
+    if (c) txt += ` É ${Math.abs(c.variacao_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ${c.variacao_pct >= 0 ? 'a mais' : 'a menos'} que a dotação inicial de ${c.ano_base} (${reaisCurto(c.valor_base)}).`;
+    if (t.receita_total && t.receita_total > t.fiscal_e_seguridade) txt += ` O artigo da lei que estima a receita cita ${reaisCurto(t.receita_total)}; a diferença, ${reaisCurto(t.receita_total - t.fiscal_e_seguridade)}, fica fora desses dois orçamentos.`;
+    return txt;
+}
 function dadosLoa(r, n) {
     const pr = r.proposta, p = n.projeto;
     if (!pr) return dadosDoProjeto(n);
     const t = pr.resumo && pr.resumo.totais, im = pr.resumo ? impactoBase(pr.resumo) : {};
     const total = t && t.fiscal_e_seguridade;
     const num = (rot, v) => (v != null ? `<dl class="dado"><dt>${rot}</dt><dd class="dado-num">${esc(reaisCurto(v))}</dd></dl>` : '');
+    const part = (v) => `${(v / total * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}%`;
     const numeros = total ? `${num('Proposta do Governo para ' + pr.ementa_ano, total)}
-        <dl class="dado"><dt>Como se divide</dt><dd>Ministérios e obras: <b>${esc(reaisCurto(t.orcamento_fiscal))}</b></dd>
-        <dd>Saúde, aposentadoria e assistência: <b>${esc(reaisCurto(t.seguridade))}</b></dd>
-        <dd>Renovação da dívida: <b>${esc(reaisCurto(t.refinanciamento_divida))}</b> (${esc((t.refinanciamento_divida / total * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 }))}% do total)</dd></dl>
+        <p class="ciclo-det">${esc(explicaTotal(pr))}</p>
+        <dl class="dado"><dt>De que é feito</dt><dd>Ministérios e obras (Orçamento Fiscal): <b>${esc(reaisCurto(t.orcamento_fiscal))}</b> (${part(t.orcamento_fiscal)})</dd>
+        <dd>Saúde, aposentadoria e assistência (Seguridade Social): <b>${esc(reaisCurto(t.seguridade))}</b> (${part(t.seguridade)})</dd>
+        <dd>Renovação da dívida: <b>${esc(reaisCurto(t.refinanciamento_divida))}</b> (${part(t.refinanciamento_divida)})</dd></dl>
+        <dl class="dado"><dt>Sem a renovação da dívida</dt><dd><b>${esc(reaisCurto(total - t.refinanciamento_divida))}</b>: o que de fato financia órgãos, benefícios e investimentos.</dd></dl>
         ${im.salario_minimo ? `<dl class="dado"><dt>Salário mínimo previsto</dt><dd>${esc(brl(im.salario_minimo))}</dd></dl>` : ''}` : '';
     return `${numeros}${p && p.ultima_movimentacao ? `<dl class="dado"><dt>Último andamento · ${esc(dataBr(p.ultima_movimentacao))}</dt><dd>${esc(p.despacho || p.situacao)}</dd></dl>` : ''}
         <dl class="dado"><dt>Documentos</dt><dd>${linkExt(pr.url_texto, 'Projeto de lei e Mensagem Presidencial')}</dd>
@@ -893,14 +904,11 @@ function cartaoProposta(r, loa) {
     const refin = t.refinanciamento_divida != null && total ? pctDe(t.refinanciamento_divida) : null;
     const aviso = refin != null ? `<p class="mt-3 text-sm" style="max-width:70ch">Cerca de <b>${esc(refin.toLocaleString('pt-BR', { maximumFractionDigits: 0 }))}%</b> do total é só a dívida sendo renovada. Esse dinheiro não vira escola, posto de saúde nem benefício. <a class="underline" href="financiamento.html">Entender melhor</a>.</p>` : '';
 
-    // 3) comparação com o ano anterior, em uma frase
-    const comp = pr.comparacao
-        ? `<p class="text-sm mt-2">${pr.comparacao.variacao_pct >= 0 ? '' : '−'}${Math.abs(pr.comparacao.variacao_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ${pr.comparacao.variacao_pct >= 0 ? 'a mais' : 'a menos'} que o orçamento de ${esc(pr.comparacao.ano_base)} (${esc(reaisCurto(pr.comparacao.valor_base))}).</p>` : '';
-
     return cartao(`<h3 class="font-bold">O que muda para você: orçamento para ${esc(pr.ementa_ano)}</h3>
         <p class="text-xs text-slate-500" title="Situação oficial: ${esc(pr.situacao)}">Ainda em votação no Congresso. ${(pr.situacao || '').match(/(\d{2}\/\d{2}\/\d{4})/) ? 'Última movimentação em ' + esc(pr.situacao.match(/(\d{2}\/\d{2}\/\d{4})/)[1]) + '.' : ''}</p>
         <div class="mt-4"><p class="text-xs text-slate-500">Proposta do Governo para ${esc(pr.ementa_ano)}, somando tudo o que se pretende arrecadar e gastar</p>
-            <p class="text-3xl font-extrabold">${esc(reaisCurto(total))}</p>${comp}</div>
+            <p class="text-3xl font-extrabold">${esc(reaisCurto(total))}</p>
+            <p class="text-sm mt-1" style="max-width:70ch">${esc(explicaTotal(pr))}</p></div>
         <h4 class="bolso-titulo">Para onde vai o dinheiro</h4>${bolo}${aviso}
         ${filmeVotacao(loa)}
         <h4 class="bolso-titulo">Impacto direto no seu bolso</h4><div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>
