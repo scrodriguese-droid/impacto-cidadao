@@ -102,12 +102,7 @@
         .ciclo-prox b { display: block; font: 800 .62rem/1.3 var(--fonte-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
         .ciclo-corpo { min-width: 0; border-top: 1px solid var(--line); padding-top: .6rem; }
         .ciclo-corpo .ciclo-anat { border-top: 0; padding-top: 0; }
-        .seg { display: flex; flex-wrap: wrap; margin-bottom: .75rem; }
-        .seg button { flex: 1 1 auto; min-height: 2.75rem; padding: .4rem .55rem; font: 800 .66rem/1.2 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; border: 2px solid var(--fg); background: transparent; color: var(--fg); cursor: pointer; }
-        .seg button + button { border-left: 0; }
-        .seg button[aria-selected="true"] { background: var(--fg) !important; color: var(--papel) !important; }
-        .seg button:focus-visible, .filme-etapa:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
-        .seg-painel[hidden] { display: none !important; }
+        .filme-etapa:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
         .dado + .dado { margin-top: .8rem; }
         .dado dt { font: 800 .62rem/1.3 var(--fonte-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
         .dado dd { margin-top: .2rem; font-size: .8rem; line-height: 1.45; overflow-wrap: anywhere; }
@@ -115,7 +110,6 @@
         .dado-lista { margin: 0 0 0 1.1rem; padding: 0; list-style: decimal; display: grid; gap: .25rem; }
         .dado-nota { margin-top: .8rem; font-size: .74rem; line-height: 1.45; color: var(--muted); }
         /* o filme da votação: placar e linha do tempo */
-        .filme .seg button { text-align: left; }
         .filme-h { font: 800 .74rem/1.35 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; }
         .filme-txt { margin-top: .5rem; font-size: .84rem; line-height: 1.5; max-width: 72ch; }
         .placar-linha { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
@@ -151,6 +145,22 @@
         .regra-dobra > summary::after { content: "+"; font-size: 1.2rem; line-height: 1; }
         .regra-dobra[open] > summary::after { content: "−"; }
         .regra-dobra > div { padding: 0 .9rem .9rem; }
+        .regra-dobra > summary .dobra-num { margin-left: auto; text-align: right; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--vermelho); }
+        .regra-dobra > summary { align-items: center; }
+        .ciclo-corpo .regra-dobra > div { padding: 0 .7rem .7rem; }
+        #resCiclo details.regra-dobra { border: 0 !important; border-bottom: 1px solid var(--fg) !important; }
+        .resposta { border: 2px solid var(--fg); border-left-width: 10px; padding: .9rem 1rem; }
+        .resposta-num { font-family: var(--fonte-titulo); font-size: clamp(2.4rem, 9vw, 3.6rem); line-height: 1.05; margin: .2rem 0; }
+        /* índice do ciclo: colunas iguais, sem botão sobrando */
+        .indice-ciclo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin-top: .7rem; }
+        .indice-ciclo [data-ir]:nth-of-type(odd):nth-last-of-type(2) { grid-column: 1 / -1; }
+        @media (min-width: 700px) { .indice-ciclo { grid-template-columns: repeat(var(--colunas), minmax(0, 1fr)); } .indice-ciclo [data-ir]:nth-of-type(odd):nth-last-of-type(2) { grid-column: auto; } }
+        .indice-ciclo button { min-height: 2.75rem; padding: .3rem .4rem; font: 800 .75rem/1.2 var(--fonte-texto); letter-spacing: .06em; text-transform: uppercase; border: 2px solid var(--line); }
+        .indice-ciclo [data-abrir-tudo] { grid-column: 1 / -1; justify-self: end; border-color: transparent; text-decoration: underline; }
+        .sec { margin-top: 2rem; scroll-margin-top: 9rem; }
+        .sec > h3 { border-top: 4px solid var(--fg); padding-top: .5rem; font: 800 .95rem/1.3 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; }
+        .anat-3 { display: grid; gap: 1rem; }
+        @media (min-width: 800px) { .anat-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .var-selo { display: inline-block; margin-top: .4rem; padding: .3rem .6rem; font: 800 .7rem/1.3 var(--fonte-texto); letter-spacing: .06em; border: 2px solid var(--fg); }
         .placar-grupo { margin-top: 1.1rem; font: 800 .66rem/1.3 var(--fonte-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
         .placar-grupo:first-of-type { margin-top: .4rem; }
@@ -174,6 +184,11 @@
         .pt-aviso { margin-top: .8rem; font-size: .76rem; line-height: 1.5; color: var(--muted); max-width: 80ch; }
         .abas-orc { display: flex; flex-wrap: wrap; gap: 0; margin-top: 1.1rem; border-bottom: 3px solid var(--fg); }
         .abas-orc button { flex: 1 1 auto; padding: .65rem .9rem; font: 800 .74rem/1.2 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; text-align: left; border: 2px solid var(--line); border-bottom: 0; margin-right: -2px; background: transparent; color: var(--muted); cursor: pointer; }
+        .abas-orc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .abas-orc button { margin: 0 !important; text-align: center; }
+        .abas-orc button + button { border-left: 0; }
+        @media (max-width: 639px) { .abas-orc button { padding: .55rem .2rem; font-size: .66rem; letter-spacing: .02em; } }
+        @media (max-width: 639px) { #segEsfera { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } #segEsfera button { justify-content: center; padding-left: .2rem; padding-right: .2rem; } }
         .abas-orc button[aria-selected="true"] { background: var(--fg); color: var(--papel); border-color: var(--fg); }
         .abas-orc button:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
         .art-card[hidden], .art-mais[hidden], [role="tabpanel"][hidden] { display: none !important; }
@@ -488,8 +503,7 @@
 
     <!-- ========================= B. CICLO ========================= -->
     <section class="mt-6" aria-labelledby="tCiclo">
-        <h2 id="tCiclo" class="text-xl font-bold flex items-center"><i class="fa-solid fa-rotate text-brand-600 mr-2.5" aria-hidden="true"></i>Onde estamos no ciclo orçamentário</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Qual lei está em execução, qual está sendo votada agora e como funciona cada instrumento.</p>
+        <h2 id="tCiclo" class="sr-only">Onde estamos no ciclo orçamentário</h2>
         <div id="resCiclo" class="mt-3" aria-live="polite"></div>
     </section>
 
@@ -783,29 +797,12 @@ function dadosLoa(r, n, loa) {
     const docs = [{ nome: 'Projeto de lei e Mensagem Presidencial', url: pr.url_texto }, ...(loa && loa.documentos ? loa.documentos : [{ nome: 'Tramitação e pareceres, na Câmara', url: pr.url_tramitacao }])];
     return `${numeros}${andamento}<dl class="dado"><dt>Documentos</dt>${docs.map((d) => `<dd>${linkExt(d.url, d.nome)}</dd>`).join('')}</dl>`;
 }
-function alternador(id, abas) {
-    return `<div class="seg" role="tablist">${abas.map((a, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(a[0])}</button>`).join('')}</div>
-        ${abas.map((a, i) => `<div class="seg-painel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? ' hidden' : ''}>${a[1]}</div>`).join('')}`;
+const ROTULO_DET = { PPA: 'Prioridades', LDO: 'Metas e riscos', LOA: 'Andamento e documentos' };
+/* bloco que abre: o número principal fica visível mesmo fechado */
+function dobra(titulo, destaque, corpo) {
+    return `<details class="regra-dobra"><summary><span>${esc(titulo)}</span>${destaque ? `<span class="dobra-num">${esc(destaque)}</span>` : ''}</summary><div>${corpo}</div></details>`;
 }
-function ligarAlternadores(raiz) {
-    raiz.querySelectorAll('.seg').forEach((seg) => {
-        const bs = [...seg.querySelectorAll('[role="tab"]')];
-        const abrir = (alvo) => bs.forEach((b) => {
-            const sel = b === alvo;
-            b.setAttribute('aria-selected', String(sel)); b.tabIndex = sel ? 0 : -1;
-            $(b.getAttribute('aria-controls')).hidden = !sel;
-        });
-        bs.forEach((b, i) => {
-            b.addEventListener('click', () => abrir(b));
-            b.addEventListener('keydown', (e) => {
-                const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-                if (!d) return;
-                const alvo = bs[(i + d + bs.length) % bs.length];
-                alvo.focus(); abrir(alvo); e.preventDefault();
-            });
-        });
-    });
-}
+const secao = (id, titulo, corpo) => `<section class="sec" id="${id}" aria-labelledby="${id}-t"><h3 id="${id}-t" tabindex="-1">${esc(titulo)}</h3>${corpo}</section>`;
 
 function linhaDoTempo(r, loa) {
     const uniao = r.esfera === 'uniao';
@@ -817,16 +814,15 @@ function linhaDoTempo(r, loa) {
             <p class="ciclo-cab font-bold"><span><i class="fa-solid ${IC_TIPO[n.tipo] || 'fa-file'} mr-1.5 text-slate-400" aria-hidden="true"></i>${esc(n.tipo)} <span class="font-normal text-sm">${esc(n.periodo)}</span></span></p>
             <p class="ciclo-estado"><span class="ciclo-dot ciclo-dot--${esc(est.estado)}" aria-hidden="true"></span>${esc(est.rotulo)}</p>
             ${stepper(uniao ? passosDe(n, loa) : null)}
-            <div class="ciclo-corpo">${alternador('ciclo-' + String(n.tipo).toLowerCase(), [['Dados', dados], ['A lei', anatomiaCiclo(n.tipo)]])}</div>
+            <div class="ciclo-corpo">${dobra((uniao && ROTULO_DET[n.tipo]) || 'Detalhes', '', dados)}</div>
             <p class="ciclo-link text-xs">${n.url_tramitacao ? `Fonte: ${linkExt(n.url_tramitacao, n.proposicao + ', na Câmara')}` : ''}</p></li>`;
     });
     const loaR = r.proposta ? loaDe(loa, r.proposta.proposicao) : null;
     const so = uniao && loaR && loaR.situacao_oficial;
     const momento = so ? `${so.momento} ${/O orçamento de \d{4} está em execução/.test(r.momento) ? r.momento.slice(Math.max(0, r.momento.search(/O orçamento de \d{4} está em execução/))) : ''}`.trim() : r.momento;
-    return `<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-4">
-        <p class="font-bold"><i class="fa-solid fa-calendar-days mr-1.5 text-brand-600" aria-hidden="true"></i>Linha do tempo · ${esc(r.agora.rotulo)}</p>
-        <ol class="ciclo mt-3">${nos.join('')}</ol>
-        <p class="mt-3 text-sm"><b>Momento:</b> ${esc(momento)}</p></div>${comparacaoMeta((r.comparacao_lei || {}).meta_primaria)}`;
+    const leis = `<div class="anat-3">${r.linha_do_tempo.map((n) => `<div><p class="font-bold">${esc(n.tipo)}</p>${anatomiaCiclo(n.tipo)}</div>`).join('')}</div>`;
+    return secao('secCiclo', `O ciclo · ${r.agora.rotulo}`, `<ol class="ciclo mt-3">${nos.join('')}</ol>
+        <p class="mt-3 text-sm"><b>Momento:</b> ${esc(momento)}</p>${dobra('O que é cada lei', '', leis)}`);
 }
 
 /* números do PPA e da LDO chegam depois, lidos do texto oficial; se falhar, o cartão fica com a situação da tramitação */
@@ -897,9 +893,11 @@ function filmeVotacao(loa) {
         <div><p class="filme-doc">${esc(x.documento)}</p>${x.data ? `<span class="filme-data">${esc(x.data)}</span>` : ''}<span class="filme-status">${esc(STATUS_FILME[x.status] || x.status)}</span></div>
         <div><p class="filme-resumo">${esc(x.resumo)}</p>
             <div class="filme-acoes">${x.status === 'concluido' || x.status === 'em_andamento' ? `<button type="button" class="filme-etapa" data-i="${i}" aria-pressed="false">Ver o impacto nesta etapa</button>` : ''}${x.fonte ? linkExt(x.fonte.url, x.fonte.nome) : ''}</div></div></li>`).join('')}</ol>`;
-    return `<section class="filme" aria-labelledby="tFilme"><h4 class="bolso-titulo" id="tFilme">O filme da votação: o que mudou no caminho</h4>
-        ${alternador('filme', [['1. Placar: Governo x Congresso', placarFilme(loa)], ['2. Emendas', emendasFilme(loa)], ['3. Linha do tempo', linhas]])}
-        <p class="dado-nota">Atualizado em ${esc(dataBr(loa.atualizado_em))}.</p></section>`;
+    const v = valoresLoa(loa), e = loa.emendas, falta = h.find((x) => x.status === 'aguardando');
+    const dif = v ? v.para.total - v.de.total : null;
+    return dobra('Placar: Governo x Congresso', dif == null ? '' : `total ${dif >= 0 ? '+' : '−'}${biFilme(Math.abs(dif))}`, placarFilme(loa))
+        + dobra('Emendas parlamentares', e ? biFilme(e.total_com_adicionais_bi) : '', emendasFilme(loa))
+        + dobra('Linha do tempo da votação', falta ? `falta: ${falta.documento}` : '', `${linhas}<p class="dado-nota">Atualizado em ${esc(dataBr(loa.atualizado_em))}.</p>`);
 }
 
 /* a proposta em detalhe e a questão da dívida, em cartões */
@@ -910,16 +908,16 @@ function itemInfo(i) {
 }
 function blocoInicial(loa) {
     if (!loa || !loa.proposta_inicial) return '';
-    return `<h4 class="bolso-titulo">O que o Governo propôs, em detalhe</h4><div class="pt-grade">${loa.proposta_inicial.map(itemInfo).join('')}</div>`;
+    const lim = loa.proposta_inicial[0];
+    return dobra('O que o Governo propôs', lim && lim.valor ? `limite de ${lim.valor}` : '', `<div class="pt-grade">${loa.proposta_inicial.map(itemInfo).join('')}</div>`);
 }
 function blocoDivida(loa) {
     const d = loa && loa.regra_de_ouro;
     if (!d) return '';
     const faixa = d.faixa ? `<div class="faixa">${d.faixa.map((f) => `<div><b>${esc(f.valor)}</b><span>${esc(f.texto)}</span></div>`).join('')}</div>` : '';
-    return `<h4 class="bolso-titulo">${esc(d.titulo)}</h4>${faixa}
-        <details class="regra-dobra"><summary>Entender a regra de ouro e as travas do orçamento</summary>
-        <div><p class="filme-txt">${esc(d.intro)}</p><div class="pt-grade">${d.itens.map(itemInfo).join('')}</div>
-        <p class="dado-nota">Fonte: ${linkExt(d.fonte.url, d.fonte.nome)}</p></div></details>`;
+    return dobra('Dívida, regra de ouro e teto de gastos', d.faixa && d.faixa[0] ? `${d.faixa[0].valor} dependem de crédito` : '',
+        `${faixa}<p class="filme-txt">${esc(d.intro)}</p><div class="pt-grade">${d.itens.map(itemInfo).join('')}</div>
+        <p class="dado-nota">Fonte: ${linkExt(d.fonte.url, d.fonte.nome)}</p>`);
 }
 
 /* cards "impacto no seu bolso" na posição de uma etapa: parte do PDF do projeto e aplica o que cada etapa mudou */
@@ -962,7 +960,7 @@ function ligarFilme(r, loa) {
         document.querySelectorAll('.filme-etapa').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
         document.querySelectorAll('.filme-lista li').forEach((li) => li.classList.toggle('sel', Number(li.dataset.linha) === i));
     };
-    document.querySelectorAll('.filme-etapa').forEach((b) => b.addEventListener('click', () => marcar(Number(b.dataset.i))));
+    document.querySelectorAll('.filme-etapa').forEach((b) => b.addEventListener('click', () => { marcar(Number(b.dataset.i)); $('secBolso').scrollIntoView(); }));
     const atual = h.findIndex((x) => x.status === 'em_andamento');
     marcar(atual >= 0 ? atual : 0);
 }
@@ -1002,18 +1000,19 @@ function cartaoProposta(r, loa) {
     const aviso = refin != null ? `<p class="mt-3 text-sm" style="max-width:70ch">Cerca de <b>${esc(refin.toLocaleString('pt-BR', { maximumFractionDigits: 0 }))}%</b> do total é só a dívida sendo renovada. Esse dinheiro não vira escola, posto de saúde nem benefício. <a class="underline" href="financiamento.html">Entender melhor</a>.</p>` : '';
 
     const so = loa && loa.situacao_oficial;
-    return cartao(`<h3 class="font-bold">O que muda para você: orçamento para ${esc(pr.ementa_ano)}</h3>
-        <p class="text-xs text-slate-500" title="Situação oficial: ${esc(pr.situacao)}">${so ? `${esc(so.rotulo)}. ${esc(so.texto)}` : `Ainda em votação no Congresso. ${(pr.situacao || '').match(/(\d{2}\/\d{2}\/\d{4})/) ? 'Última movimentação em ' + esc(pr.situacao.match(/(\d{2}\/\d{2}\/\d{4})/)[1]) + '.' : ''}`}</p>
-        <div class="mt-4"><p class="text-xs text-slate-500">${va ? `Aprovado pelo Congresso para ${esc(pr.ementa_ano)}, somando tudo o que se pretende arrecadar e gastar` : `Proposta do Governo para ${esc(pr.ementa_ano)}, somando tudo o que se pretende arrecadar e gastar`}</p>
-            <p class="text-3xl font-extrabold">${esc(reaisCurto(total))}</p>${va ? `<p>${seloVariacao(loa)}</p>` : ''}
-            <p class="text-sm mt-1" style="max-width:70ch">${esc(explicaTotal(pr, loa))}</p></div>
-        <h4 class="bolso-titulo">Para onde vai o dinheiro</h4>${bolo}${aviso}
-        ${blocoInicial(loa)}${blocoDivida(loa)}
-        ${filmeVotacao(loa)}
-        <h4 class="bolso-titulo">Impacto direto no seu bolso</h4><div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>
-        ${so ? '<p class="prazo"><b>Próximo passo:</b> o Presidente da República sanciona a lei, com ou sem vetos, e ela é publicada.</p>' : '<p class="prazo"><b>Prazo:</b> o Congresso precisa votar o orçamento até <b>22 de dezembro</b>, fim do ano legislativo.</p>'}
-        ${links}
-        ${so ? '' : '<p class="text-[11px] text-slate-400 mt-2">São os números da proposta do Governo: o Congresso pode alterá-la antes de aprovar.</p>'}`, 'mt-4');
+    const proximo = so ? 'o Presidente da República sanciona a lei, com ou sem vetos, e ela é publicada.' : 'o Congresso vota o orçamento; o prazo é 22 de dezembro.';
+    const mudou = loa ? blocoInicial(loa) + filmeVotacao(loa) + blocoDivida(loa) : '';
+    const indice = [['secBolso', 'Seu bolso'], ['secVai', 'Para onde vai'], ...(mudou ? [['secMudou', 'O que mudou']] : []), ['secCiclo', 'Ciclo']];
+    if ((r.comparacao_lei || {}).meta_primaria) indice.push(['secMeta', 'Meta fiscal']);
+    return `<div class="resposta">
+            <p class="text-sm" title="Situação oficial: ${esc(pr.situacao)}"><b>Orçamento ${esc(pr.ementa_ano)}: ${esc(so ? so.rotulo : 'em votação no Congresso')}</b></p>
+            <p class="resposta-num">${esc(reaisCurto(total))}</p>${va ? `<p>${seloVariacao(loa)}</p>` : '<p class="text-sm">Valor da proposta do Governo.</p>'}
+            <p class="text-sm mt-2" style="max-width:70ch"><b>Próximo passo:</b> ${esc(proximo)}</p></div>
+        <nav class="indice-ciclo" style="--colunas:${indice.length}" aria-label="Nesta página">${indice.map(([id, nome]) => `<button type="button" data-ir="${id}">${esc(nome)}</button>`).join('')}<button type="button" data-abrir-tudo aria-pressed="false">Abrir tudo</button></nav>
+        ${secao('secBolso', 'Impacto direto no seu bolso', `<div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>`)}
+        ${secao('secVai', 'Para onde vai o dinheiro', `${bolo}${aviso}${dobra('O que entra nesse total', '', `<p class="text-sm" style="max-width:70ch">${esc(explicaTotal(pr, loa))}</p>`)}`)}
+        ${mudou ? secao('secMudou', so ? 'O que o Congresso mudou' : 'A votação no Congresso', mudou + links) : links}
+        ${so ? '' : '<p class="text-[11px] text-slate-400 mt-2">São os números da proposta do Governo: o Congresso pode alterá-la antes de aprovar.</p>'}`;
 }
 
 function cartaoLocal(r) {
@@ -1077,6 +1076,27 @@ async function carregarHoje() {
     } catch (e) { $('hoje').hidden = true; }
 }
 
+/* índice da aba e o botão que abre ou fecha todos os blocos */
+function ligarIndice(raiz) {
+    raiz.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => {
+        const alvo = $(b.dataset.ir);
+        if (!alvo) return;
+        alvo.scrollIntoView();
+        alvo.querySelector('h3').focus({ preventScroll: true });
+    }));
+    const tudo = raiz.querySelector('[data-abrir-tudo]');
+    if (tudo) tudo.addEventListener('click', () => {
+        const abrir = tudo.getAttribute('aria-pressed') !== 'true';
+        raiz.querySelectorAll('details').forEach((d) => { d.open = abrir; });
+        tudo.setAttribute('aria-pressed', String(abrir));
+        tudo.textContent = abrir ? 'Fechar tudo' : 'Abrir tudo';
+    });
+}
+/* na aba do ciclo da União a resposta já vem no topo: o quadro "hoje" seria repetição */
+function ajustarHoje() {
+    $('hoje').style.display = E.esfera === 'uniao' && !$('aba-votacao').hidden ? 'none' : '';
+}
+
 async function carregarCiclo() {
     const ente = codigoEnte();
     if (ente == null) { $('resCiclo').innerHTML = pedirCidade(); return; }
@@ -1085,8 +1105,10 @@ async function carregarCiclo() {
         const [r, loaBruta] = await Promise.all([buscarCiclo(ente), buscarLoa()]);
         if (ente !== codigoEnte()) return; // a esfera mudou enquanto a resposta vinha
         const loa = r.proposta ? loaDe(loaBruta, r.proposta.proposicao) : null;
-        $('resCiclo').innerHTML = linhaDoTempo(r, loaBruta) + (r.esfera === 'uniao' ? cartaoProposta(r, loa) : cartaoLocal(r)) + detalhes(r);
-        ligarAlternadores($('resCiclo'));
+        const meta = comparacaoMeta((r.comparacao_lei || {}).meta_primaria);
+        $('resCiclo').innerHTML = (r.esfera === 'uniao' ? cartaoProposta(r, loa) + linhaDoTempo(r, loaBruta) : cartaoLocal(r) + linhaDoTempo(r, loaBruta))
+            + (meta ? secao('secMeta', 'Meta fiscal', meta) : '') + detalhes(r);
+        ligarIndice($('resCiclo'));
         if (r.esfera === 'uniao') { preencherPontos(r); ligarFilme(r, loa); }
     } catch (e) { $('resCiclo').innerHTML = mensagemErro(e); }
 }
@@ -1095,6 +1117,7 @@ function atualizar() {
     const m = E.municipio;
     $('cidadeRotulo').textContent = m ? `${m.nome} – ${m.uf}` : 'Escolher cidade';
     desenharEsfera();
+    ajustarHoje();
     carregarCiclo();
 }
 atualizar();
@@ -1117,6 +1140,7 @@ function abrirAba(nome, atualizarHash) {
         $('aba-' + a).hidden = !sel;
     });
     if (atualizarHash) { try { history.replaceState(null, '', '#' + nome); } catch (e) { /* sem histórico */ } }
+    ajustarHoje();
 }
 document.querySelectorAll('.abas-orc button').forEach((b, i, todos) => {
     b.addEventListener('click', () => abrirAba(b.dataset.aba, true));
