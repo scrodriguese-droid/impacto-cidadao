@@ -8,7 +8,7 @@
   ],
   "LOA_2027": {
     "proposicao": "PLN 24/2026",
-    "atualizado_em": "2026-12-17",
+    "atualizado_em": "2026-12-22",
     "etapas": ["Envio", "Emendas", "Relatório na CMO", "Plenário", "Sanção"],
     "historico_alteracoes": [
       {
@@ -40,21 +40,21 @@
       {
         "id": "relatorio-cmo",
         "etapa": 2,
-        "status": "em_andamento",
+        "status": "concluido",
         "documento": "Relatório na CMO",
-        "data": "",
-        "resumo": "O relator consolida as emendas em um parecer, que a Comissão Mista de Orçamento precisa votar. Situação na Câmara: aguardando parecer.",
-        "proximo": "O relator apresenta o parecer e a CMO vota. Depois o texto vai ao Plenário; o prazo é 22/12.",
+        "data": "Até 17/12/2026",
+        "resumo": "A Comissão Mista de Orçamento deixou o projeto. Em 17/12 ele foi encaminhado ao Congresso Nacional e a situação passou a \"Pronta para Pauta\". Os valores do parecer ainda não foram lançados aqui.",
         "fonte": { "nome": "Tramitação na Câmara", "url": "https://www.camara.leg.br/propostas-legislativas/2645082" }
       },
       {
         "id": "plenario",
         "etapa": 3,
-        "status": "aguardando",
-        "documento": "Parecer final e votação no Plenário",
+        "status": "em_andamento",
+        "documento": "Votação no Plenário do Congresso",
         "data": "Até 22/12/2026",
-        "resumo": "Aqui entra o comparativo final: proposto pelo Governo contra aprovado pelo Congresso.",
-        "proximo": "Deputados e senadores votam o parecer em sessão do Congresso Nacional."
+        "resumo": "O projeto está pronto para entrar na pauta. Aqui entra o comparativo final: proposto pelo Governo contra aprovado pelo Congresso.",
+        "proximo": "Deputados e senadores votam o orçamento em sessão do Congresso Nacional; o prazo é 22/12.",
+        "fonte": { "nome": "Tramitação na Câmara", "url": "https://www.camara.leg.br/propostas-legislativas/2645082" }
       },
       {
         "id": "sancao",

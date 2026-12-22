@@ -711,7 +711,15 @@ function dadosPontos(d, n) {
 function dadosLoa(r, n) {
     const pr = r.proposta, p = n.projeto;
     if (!pr) return dadosDoProjeto(n);
-    return `${p && p.ultima_movimentacao ? `<dl class="dado"><dt>Último andamento · ${esc(dataBr(p.ultima_movimentacao))}</dt><dd>${esc(p.despacho || p.situacao)}</dd></dl>` : ''}
+    const t = pr.resumo && pr.resumo.totais, im = pr.resumo ? impactoBase(pr.resumo) : {};
+    const total = t && t.fiscal_e_seguridade;
+    const num = (rot, v) => (v != null ? `<dl class="dado"><dt>${rot}</dt><dd class="dado-num">${esc(reaisCurto(v))}</dd></dl>` : '');
+    const numeros = total ? `${num('Proposta do Governo para ' + pr.ementa_ano, total)}
+        <dl class="dado"><dt>Como se divide</dt><dd>Ministérios e obras: <b>${esc(reaisCurto(t.orcamento_fiscal))}</b></dd>
+        <dd>Saúde, aposentadoria e assistência: <b>${esc(reaisCurto(t.seguridade))}</b></dd>
+        <dd>Renovação da dívida: <b>${esc(reaisCurto(t.refinanciamento_divida))}</b> (${esc((t.refinanciamento_divida / total * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 }))}% do total)</dd></dl>
+        ${im.salario_minimo ? `<dl class="dado"><dt>Salário mínimo previsto</dt><dd>${esc(brl(im.salario_minimo))}</dd></dl>` : ''}` : '';
+    return `${numeros}${p && p.ultima_movimentacao ? `<dl class="dado"><dt>Último andamento · ${esc(dataBr(p.ultima_movimentacao))}</dt><dd>${esc(p.despacho || p.situacao)}</dd></dl>` : ''}
         <dl class="dado"><dt>Documentos</dt><dd>${linkExt(pr.url_texto, 'Projeto de lei e Mensagem Presidencial')}</dd>
         <dd>${linkExt(pr.url_tramitacao, 'Tramitação e pareceres, na Câmara')}</dd>
         <dd>${linkExt('https://www2.camara.leg.br/orcamento-da-uniao/raio-x-do-orcamento', 'Raio-X do Orçamento, da Câmara')}</dd></dl>`;
