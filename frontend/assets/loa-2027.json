@@ -1,0 +1,70 @@
+{
+  "_como_atualizar": [
+    "Fonte unica do stepper da LOA, da linha do tempo, do placar e dos cards de impacto. So entra numero publicado em documento oficial, com o link em fonte.url.",
+    "Nova movimentacao: acrescente um item em historico_alteracoes (ou complete o que esta aguardando) e mude atualizado_em.",
+    "status: concluido | em_andamento | aguardando | sem_registro. etapa: posicao em etapas, comecando em 0 (null = nao mexe no stepper).",
+    "placar (opcional, valores em R$ bilhoes): {\"rp2_bi\": 0, \"emendas_bi\": 0, \"saiu\": [{\"nome\": \"\", \"bi\": 0}], \"foi\": [{\"nome\": \"\", \"bi\": 0}]}. O placar compara o primeiro item que tem placar com o ultimo, entao o envio do Executivo precisa do seu.",
+    "impacto (opcional): {\"salario_minimo\": 0, \"saude_bi\": 0, \"educacao_basica_bi\": 0, \"merenda_bi\": 0}. Informe so o que mudou; o resto vem da etapa anterior (a primeira vem do PDF do projeto)."
+  ],
+  "LOA_2027": {
+    "proposicao": "PLN 24/2026",
+    "atualizado_em": "2026-12-17",
+    "etapas": ["Envio", "Emendas", "Relatório na CMO", "Plenário", "Sanção"],
+    "historico_alteracoes": [
+      {
+        "id": "ploa",
+        "etapa": 0,
+        "status": "concluido",
+        "documento": "Proposta original (PLOA)",
+        "data": "01/09/2026",
+        "resumo": "Texto inicial do Executivo: R$ 7,24 tri nos orçamentos Fiscal e da Seguridade (Educação básica R$ 93,6 bi, Merenda R$ 6,8 bi).",
+        "fonte": { "nome": "Texto do projeto", "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3176089" }
+      },
+      {
+        "id": "emendas",
+        "etapa": 1,
+        "status": "concluido",
+        "documento": "Emendas parlamentares (LEXOR)",
+        "data": "06/11 a 23/11/2026",
+        "resumo": "Prazo em que deputados e senadores apresentaram emendas ao projeto. Os totais por tipo (RP 6, RP 7 e RP 8) ainda não foram lançados aqui.",
+        "fonte": { "nome": "Tramitação na Câmara", "url": "https://www.camara.leg.br/propostas-legislativas/2645082" }
+      },
+      {
+        "id": "oficio-modificativo",
+        "etapa": null,
+        "status": "sem_registro",
+        "documento": "Ofício modificativo",
+        "data": "",
+        "resumo": "O Executivo pode propor mudanças no próprio projeto por mensagem ao Congresso (Constituição, art. 166, § 5º). Nenhuma foi lançada aqui até agora."
+      },
+      {
+        "id": "relatorio-cmo",
+        "etapa": 2,
+        "status": "em_andamento",
+        "documento": "Relatório na CMO",
+        "data": "",
+        "resumo": "O relator consolida as emendas em um parecer, que a Comissão Mista de Orçamento precisa votar. Situação na Câmara: aguardando parecer.",
+        "proximo": "O relator apresenta o parecer e a CMO vota. Depois o texto vai ao Plenário; o prazo é 22/12.",
+        "fonte": { "nome": "Tramitação na Câmara", "url": "https://www.camara.leg.br/propostas-legislativas/2645082" }
+      },
+      {
+        "id": "plenario",
+        "etapa": 3,
+        "status": "aguardando",
+        "documento": "Parecer final e votação no Plenário",
+        "data": "Até 22/12/2026",
+        "resumo": "Aqui entra o comparativo final: proposto pelo Governo contra aprovado pelo Congresso.",
+        "proximo": "Deputados e senadores votam o parecer em sessão do Congresso Nacional."
+      },
+      {
+        "id": "sancao",
+        "etapa": 4,
+        "status": "aguardando",
+        "documento": "Sanção presidencial",
+        "data": "",
+        "resumo": "O Presidente sanciona a lei, com ou sem vetos.",
+        "proximo": "O texto aprovado vai à sanção do Presidente, que pode vetar trechos."
+      }
+    ]
+  }
+}

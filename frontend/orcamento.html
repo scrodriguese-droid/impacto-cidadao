@@ -90,13 +90,50 @@
         .meta-chip--meta { border-left: 3px dashed var(--fg); width: 0; height: .8rem; }
         .meta-chip--real { border-left: 5px solid var(--vermelho); width: 0; height: .8rem; }
         .meta-nota { margin-top: .7rem; font-size: .76rem; line-height: 1.5; color: var(--muted); max-width: 80ch; }
-        .ciclo-abrir { display: flex !important; justify-content: space-between; align-items: baseline; gap: .5rem; width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: .1rem 0; color: inherit; cursor: pointer; }
-        .ciclo-abrir:hover { border-bottom-color: var(--fg); }
-        .ciclo-abrir:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
-        .ciclo-abrir-dica { flex: none; font: 800 .6rem/1.2 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-        .ciclo-abrir[aria-expanded="true"] { background: var(--fg); color: var(--papel); padding: .1rem .4rem; }
-        .ciclo-abrir[aria-expanded="true"] .ciclo-abrir-dica { color: var(--papel); }
-        .ciclo-abrir[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
+        /* cartões do ciclo: stepper, próximo passo e alternador dados / a lei */
+        .ciclo-passos { display: flex; list-style: none; padding: 0; margin: 0; }
+        .ciclo-passos li { position: relative; flex: 1; display: flex; justify-content: center; }
+        .ciclo-passos li + li::before { content: ""; position: absolute; top: calc(.5rem - 1px); right: calc(50% + .5rem); width: calc(100% - 1rem); border-top: 2px solid var(--line); }
+        .ciclo-passos i { width: 1rem; height: 1rem; border: 2px solid var(--fg); }
+        .ciclo-passos .feito i { background: var(--fg); }
+        .ciclo-passos .atual i { background: var(--vermelho); border-color: var(--vermelho); }
+        .ciclo-passo-nome { margin-top: .45rem; font-size: .8rem; font-weight: 700; line-height: 1.35; }
+        .ciclo-prox { margin-top: .55rem; font-size: .8rem; line-height: 1.45; }
+        .ciclo-prox b { display: block; font: 800 .62rem/1.3 var(--fonte-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+        .ciclo-corpo { min-width: 0; border-top: 1px solid var(--line); padding-top: .6rem; }
+        .ciclo-corpo .ciclo-anat { border-top: 0; padding-top: 0; }
+        .seg { display: flex; flex-wrap: wrap; margin-bottom: .75rem; }
+        .seg button { flex: 1 1 auto; min-height: 2.75rem; padding: .4rem .55rem; font: 800 .66rem/1.2 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; border: 2px solid var(--fg); background: transparent; color: var(--fg); cursor: pointer; }
+        .seg button + button { border-left: 0; }
+        .seg button[aria-selected="true"] { background: var(--fg) !important; color: var(--papel) !important; }
+        .seg button:focus-visible, .filme-etapa:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
+        .seg-painel[hidden] { display: none !important; }
+        .dado + .dado { margin-top: .8rem; }
+        .dado dt { font: 800 .62rem/1.3 var(--fonte-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+        .dado dd { margin-top: .2rem; font-size: .8rem; line-height: 1.45; overflow-wrap: anywhere; }
+        .dado dd.dado-num { font-family: var(--fonte-titulo); font-size: 1.3rem; line-height: 1.1; }
+        .dado-lista { margin: 0 0 0 1.1rem; padding: 0; list-style: decimal; display: grid; gap: .25rem; }
+        .dado-nota { margin-top: .8rem; font-size: .74rem; line-height: 1.45; color: var(--muted); }
+        /* o filme da votação: placar e linha do tempo */
+        .filme .seg button { text-align: left; }
+        .filme-h { font: 800 .74rem/1.35 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; }
+        .filme-txt { margin-top: .5rem; font-size: .84rem; line-height: 1.5; max-width: 72ch; }
+        .placar-linha { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+        .placar-linha p { font-size: .84rem; line-height: 1.5; }
+        .placar-barra { height: 16px; margin: .45rem 0 .3rem; background: var(--papel-2); border: 1px solid var(--line); }
+        .placar-barra span { display: block; height: 100%; background: var(--fg); }
+        .placar-vazio { color: var(--muted); }
+        .filme-lista { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--fg); }
+        .filme-lista li { display: grid; gap: .35rem 1rem; padding: .75rem .6rem; border-bottom: 1px solid var(--line); border-left: 4px solid transparent; }
+        @media (min-width: 700px) { .filme-lista li { grid-template-columns: 13rem minmax(0, 1fr); } }
+        .filme-lista li.sel { border-left-color: var(--vermelho); background: var(--papel-2); }
+        .filme-doc { font-size: .84rem; font-weight: 800; line-height: 1.35; }
+        .filme-data, .filme-status { display: block; margin-top: .2rem; font-size: .72rem; font-weight: 600; color: var(--muted); }
+        .filme-status { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .filme-resumo { font-size: .82rem; line-height: 1.5; }
+        .filme-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .4rem; font-size: .76rem; }
+        .filme-etapa { min-height: 2.75rem; padding: 0 .7rem; font: 800 .64rem/1.2 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; border: 2px solid var(--fg); background: transparent; color: var(--fg); cursor: pointer; }
+        .filme-etapa[aria-pressed="true"] { background: var(--fg) !important; color: var(--papel) !important; }
         .pt-grade { display: grid; gap: .8rem; margin-top: .8rem; }
         @media (min-width: 760px) { .pt-grade { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } }
         .pt-item { border: 2px solid var(--line); padding: .8rem .95rem; }
@@ -619,20 +656,101 @@ function comparacaoMeta(c) {
         <p class="meta-nota">${esc(c.nota)} Fontes: <a class="underline" target="_blank" rel="noopener" href="${esc(urlSegura(L.url))}">${esc(L.nome)}</a> e <a class="underline" target="_blank" rel="noopener" href="${esc(urlSegura(R.url))}">Banco Central (SGS 5783)</a>.</p></div>`;
 }
 
-function linhaDoTempo(r) {
+/* LOA: etapas e histórico vêm de assets/loa-2027.json (um item por movimentação oficial) */
+let _loa;
+function buscarLoa() {
+    return _loa || (_loa = fetch('assets/loa-2027.json', { cache: 'no-cache' })
+        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then((d) => d.LOA_2027)
+        .catch(() => { _loa = null; return null; }));
+}
+const loaDe = (loa, proposicao) => (loa && loa.proposicao === proposicao ? loa : null);
+
+/* etapa em que a lei está: { etapas, atual, proximo }. PPA e LDO saem da situação oficial; a LOA, do histórico. */
+function passosDe(n, loa) {
+    const virou = n.projeto && n.projeto.virou_lei;
+    if (n.tipo === 'PPA') return virou
+        ? { etapas: ['Envio', 'Congresso', 'Sanção', 'Execução'], atual: 3, proximo: 'Acompanhamento das metas até o fim da vigência, em 2027.' }
+        : null;
+    if (n.estado === 'nao_enviada') return null;
+    if (n.tipo === 'LOA' && loaDe(loa, n.proposicao)) {
+        const etapas = loa.etapas, h = loa.historico_alteracoes.filter((x) => x.etapa != null);
+        if (virou) return { etapas, atual: etapas.length - 1, proximo: 'A lei foi publicada. Começa a execução.' };
+        const item = h.find((x) => x.status === 'em_andamento') || h.find((x) => x.status === 'aguardando');
+        return item ? { etapas, atual: item.etapa, proximo: item.proximo || '' } : null;
+    }
+    const etapas = ['Envio', 'Análise e parecer', 'Plenário', 'Sanção'];
+    if (virou) return { etapas, atual: 3, proximo: 'A lei foi publicada.' };
+    const plen = n.projeto && n.projeto.orgao === 'PLEN';
+    return { etapas, atual: plen ? 2 : 1, proximo: plen ? 'Votação em sessão do Congresso Nacional.' : 'Análise do parecer e, depois, votação no Congresso Nacional.' };
+}
+function stepper(p) {
+    if (!p) return '<div></div>';
+    return `<div><ol class="ciclo-passos" aria-hidden="true">${p.etapas.map((e, i) => `<li class="${i < p.atual ? 'feito' : i === p.atual ? 'atual' : ''}" title="${esc(e)}"><i></i></li>`).join('')}</ol>
+        <p class="ciclo-passo-nome">Etapa ${p.atual + 1} de ${p.etapas.length}: ${esc(p.etapas[p.atual])}</p>
+        ${p.proximo ? `<p class="ciclo-prox"><b>Próximo passo</b>${esc(p.proximo)}</p>` : ''}</div>`;
+}
+
+const linkExt = (url, texto) => `<a class="underline text-brand-700 dark:text-brand-400" target="_blank" rel="noopener" href="${esc(urlSegura(url))}">${esc(texto)}</a>`;
+function dadosDoProjeto(n) {
+    const p = n.projeto;
+    let h = n.detalhe ? `<p class="ciclo-det">${esc(n.detalhe)}</p>` : '';
+    if (p && !p.virou_lei) h += projetoCiclo(p);
+    return h;
+}
+function dadosPontos(d, n) {
+    const itens = n.tipo === 'PPA' ? d.itens.filter((i) => i.lista).slice(0, 1) : d.itens;
+    const corpo = itens.map((i) => i.lista
+        ? `<dl class="dado"><dt>${esc(i.rotulo)}</dt><dd><ol class="dado-lista">${i.lista.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></dd></dl>`
+        : `<dl class="dado"><dt>${esc(i.rotulo)}</dt><dd class="dado-num">${esc(i.valor)}</dd><dd>${esc(i.texto)}</dd></dl>`).join('');
+    const links = n.tipo === 'PPA'
+        ? `${linkExt('https://www.gov.br/planejamento/pt-br/assuntos/plano-plurianual', 'Acompanhamento oficial do PPA')} · ${linkExt(d.url_texto, 'Texto do projeto')}`
+        : linkExt(d.url_texto, 'Texto e anexos (metas e riscos fiscais)');
+    return `${corpo}<p class="dado-nota">${esc(d.aviso)}</p><p class="dado-nota">${links}</p>`;
+}
+function dadosLoa(r, n) {
+    const pr = r.proposta, p = n.projeto;
+    if (!pr) return dadosDoProjeto(n);
+    return `${p && p.ultima_movimentacao ? `<dl class="dado"><dt>Último andamento · ${esc(dataBr(p.ultima_movimentacao))}</dt><dd>${esc(p.despacho || p.situacao)}</dd></dl>` : ''}
+        <dl class="dado"><dt>Documentos</dt><dd>${linkExt(pr.url_texto, 'Projeto de lei e Mensagem Presidencial')}</dd>
+        <dd>${linkExt(pr.url_tramitacao, 'Tramitação e pareceres, na Câmara')}</dd>
+        <dd>${linkExt('https://www2.camara.leg.br/orcamento-da-uniao/raio-x-do-orcamento', 'Raio-X do Orçamento, da Câmara')}</dd></dl>`;
+}
+function alternador(id, abas) {
+    return `<div class="seg" role="tablist">${abas.map((a, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(a[0])}</button>`).join('')}</div>
+        ${abas.map((a, i) => `<div class="seg-painel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? ' hidden' : ''}>${a[1]}</div>`).join('')}`;
+}
+function ligarAlternadores(raiz) {
+    raiz.querySelectorAll('.seg').forEach((seg) => {
+        const bs = [...seg.querySelectorAll('[role="tab"]')];
+        const abrir = (alvo) => bs.forEach((b) => {
+            const sel = b === alvo;
+            b.setAttribute('aria-selected', String(sel)); b.tabIndex = sel ? 0 : -1;
+            $(b.getAttribute('aria-controls')).hidden = !sel;
+        });
+        bs.forEach((b, i) => {
+            b.addEventListener('click', () => abrir(b));
+            b.addEventListener('keydown', (e) => {
+                const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                if (!d) return;
+                const alvo = bs[(i + d + bs.length) % bs.length];
+                alvo.focus(); abrir(alvo); e.preventDefault();
+            });
+        });
+    });
+}
+
+function linhaDoTempo(r, loa) {
+    const uniao = r.esfera === 'uniao';
     const nos = r.linha_do_tempo.map((n) => {
-        // cinco linhas por cartão (nome, estado, situação e projeto, anatomia, fonte): assim as três colunas se alinham
+        const dados = !uniao ? dadosDoProjeto(n) : n.tipo === 'LOA' ? dadosLoa(r, n) : `<div data-pontos="${esc(n.tipo)}">${dadosDoProjeto(n)}</div>`;
+        // cinco linhas por cartão (nome, estado, etapas, dados ou a lei, fonte): assim as três colunas se alinham
         return `<li class="ciclo-no">
-            ${(() => {
-                const rot = `<i class="fa-solid ${IC_TIPO[n.tipo] || 'fa-file'} mr-1.5 text-slate-400" aria-hidden="true"></i>${esc(n.tipo)} <span class="font-normal text-sm">${esc(n.periodo)}</span>`;
-                return r.esfera === 'uniao'
-                    ? `<button type="button" class="ciclo-cab ciclo-abrir font-bold" data-tipo="${esc(n.tipo)}" aria-expanded="false" aria-controls="pontosLei"><span>${rot}</span><span class="ciclo-abrir-dica">Ver os pontos <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></button>`
-                    : `<p class="ciclo-cab font-bold">${rot}</p>`;
-            })()}
+            <p class="ciclo-cab font-bold"><span><i class="fa-solid ${IC_TIPO[n.tipo] || 'fa-file'} mr-1.5 text-slate-400" aria-hidden="true"></i>${esc(n.tipo)} <span class="font-normal text-sm">${esc(n.periodo)}</span></span></p>
             <p class="ciclo-estado"><span class="ciclo-dot ciclo-dot--${esc(n.estado)}" aria-hidden="true"></span>${esc(n.estado_rotulo)}</p>
-            <div class="ciclo-sit">${n.detalhe ? `<p class="ciclo-det">${esc(n.detalhe)}</p>` : ''}${projetoCiclo(n.projeto)}</div>
-            ${anatomiaCiclo(n.tipo)}
-            <p class="ciclo-link text-xs">${n.url_tramitacao ? `Fonte: <a class="underline text-brand-700 dark:text-brand-400" target="_blank" rel="noopener" href="${esc(urlSegura(n.url_tramitacao))}">${esc(n.proposicao)}, na Câmara</a>` : ''}</p></li>`;
+            ${stepper(uniao ? passosDe(n, loa) : null)}
+            <div class="ciclo-corpo">${alternador('ciclo-' + String(n.tipo).toLowerCase(), [['Dados', dados], ['A lei', anatomiaCiclo(n.tipo)]])}</div>
+            <p class="ciclo-link text-xs">${n.url_tramitacao ? `Fonte: ${linkExt(n.url_tramitacao, n.proposicao + ', na Câmara')}` : ''}</p></li>`;
     });
     return `<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-4">
         <p class="font-bold"><i class="fa-solid fa-calendar-days mr-1.5 text-brand-600" aria-hidden="true"></i>Linha do tempo · ${esc(r.agora.rotulo)}</p>
@@ -640,9 +758,105 @@ function linhaDoTempo(r) {
         <p class="mt-3 text-sm"><b>Momento:</b> ${esc(r.momento)}</p></div>${comparacaoMeta((r.comparacao_lei || {}).meta_primaria)}`;
 }
 
+/* números do PPA e da LDO chegam depois, lidos do texto oficial; se falhar, o cartão fica com a situação da tramitação */
+const _pontos = {};
+function preencherPontos(r) {
+    document.querySelectorAll('#resCiclo [data-pontos]').forEach(async (alvo) => {
+        const n = r.linha_do_tempo.find((x) => x.tipo === alvo.dataset.pontos);
+        if (!n || !n.proposicao) return;
+        try {
+            const d = _pontos[n.tipo] || (_pontos[n.tipo] = await api('/api/orcamento/pontos/' + n.tipo));
+            alvo.innerHTML = dadosPontos(d, n);
+        } catch (e) { /* mantém o que já está no cartão */ }
+    });
+}
+
+/* ---------- o filme da votação: placar Governo x Congresso e linha do tempo ---------- */
+const STATUS_FILME = { concluido: 'Concluído', em_andamento: 'Em andamento', aguardando: 'Aguardando', sem_registro: 'Sem registro' };
+const biFilme = (v) => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} bi`;
+function placarFilme(h) {
+    const fotos = h.filter((x) => x.placar);
+    const linhas = [['rp2_bi', 'Despesas dos ministérios', 'RP 2, de escolha do Executivo'], ['emendas_bi', 'Emendas parlamentares', 'RP 6 individuais, RP 7 de bancada e RP 8 de comissão']];
+    if (fotos.length < 2) {
+        return `<p class="filme-h">O placar ainda não abriu</p>
+            <p class="filme-txt">Ele compara o que o Governo enviou com o texto alterado pelo Congresso. Os valores entram aqui quando houver documento oficial com os dois lados, como o relatório da CMO ou o texto aprovado.</p>
+            ${linhas.map(([, nome, desc]) => `<div class="placar-linha"><p><b>${esc(nome)}</b> (${esc(desc)})</p><p class="placar-vazio">Enviado e saldo atual: aguardando documento oficial.</p></div>`).join('')}`;
+    }
+    const de = fotos[0].placar, ult = fotos[fotos.length - 1], para = ult.placar;
+    const barras = linhas.filter(([k]) => de[k] != null && para[k] != null).map(([k, nome, desc]) => {
+        const dif = para[k] - de[k], sinal = dif > 0 ? '+' : dif < 0 ? '−' : '';
+        const max = Math.max(de[k], para[k]) || 1;
+        const varPct = de[k] ? ` (${sinal}${Math.abs(dif / de[k] * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% em relação ao enviado)` : '';
+        return `<div class="placar-linha"><p><b>${esc(nome)}</b> (${esc(desc)})</p>
+            <p>Enviado: ${biFilme(de[k])}. Diferença: ${sinal}${biFilme(Math.abs(dif))}. <b>Atual: ${biFilme(para[k])}</b></p>
+            <div class="placar-barra" aria-hidden="true"><span style="width:${(para[k] / max * 100).toFixed(1)}%"></span></div>
+            <p>${biFilme(para[k])}${esc(varPct)}</p></div>`;
+    }).join('');
+    const lista = (rot, xs, sinal) => (xs && xs.length ? `<p class="filme-txt"><b>${rot}:</b> ${xs.map((x) => `${esc(x.nome)} (${sinal}${biFilme(Math.abs(x.bi))})`).join(', ')}</p>` : '');
+    return `<p class="filme-h">Como o orçamento mudou na tramitação</p>${barras}
+        ${lista('De onde saiu', para.saiu, '−')}${lista('Para onde foi', para.foi, '+')}
+        <p class="dado-nota">Posição em: ${esc(ult.documento)}.${ult.fonte ? ' Fonte: ' + linkExt(ult.fonte.url, ult.fonte.nome) : ''}</p>`;
+}
+function filmeVotacao(loa) {
+    if (!loa) return '';
+    const h = loa.historico_alteracoes;
+    const linhas = `<ol class="filme-lista">${h.map((x, i) => `<li data-linha="${i}">
+        <div><p class="filme-doc">${esc(x.documento)}</p>${x.data ? `<span class="filme-data">${esc(x.data)}</span>` : ''}<span class="filme-status">${esc(STATUS_FILME[x.status] || x.status)}</span></div>
+        <div><p class="filme-resumo">${esc(x.resumo)}</p>
+            <div class="filme-acoes">${x.status === 'concluido' || x.status === 'em_andamento' ? `<button type="button" class="filme-etapa" data-i="${i}" aria-pressed="false">Ver o impacto nesta etapa</button>` : ''}${x.fonte ? linkExt(x.fonte.url, x.fonte.nome) : ''}</div></div></li>`).join('')}</ol>`;
+    return `<section class="filme" aria-labelledby="tFilme"><h4 class="bolso-titulo" id="tFilme">O filme da votação: o que mudou no caminho</h4>
+        ${alternador('filme', [['1. Placar: Governo x Congresso', placarFilme(h)], ['2. Linha do tempo', linhas]])}
+        <p class="dado-nota">Atualizado em ${esc(dataBr(loa.atualizado_em))}.</p></section>`;
+}
+
+/* cards "impacto no seu bolso" na posição de uma etapa: parte do PDF do projeto e aplica o que cada etapa mudou */
+function impactoBase(x) {
+    const dest = x.destaques || [];
+    const achar = (re) => dest.find((d) => re.test(d.rotulo));
+    const saude = dest.filter((d) => /^Saúde/.test(d.rotulo));
+    const sm = dest.find((d) => d.unidade === 'reais'), ed = achar(/^Educação/), mer = achar(/Alimenta.{1,3}o escolar|PNAE/i);
+    return {
+        salario_minimo: sm ? sm.valor : null,
+        saude_bi: saude.length ? saude.reduce((s, d) => s + d.valor, 0) : null,
+        educacao_basica_bi: ed ? ed.valor : null,
+        merenda_bi: mer ? mer.valor : null,
+    };
+}
+function cardsBolso(x, h, ate) {
+    let v = impactoBase(x), de = null;
+    (h || []).slice(0, ate + 1).forEach((item) => { if (item.impacto) { v = { ...v, ...item.impacto }; de = item; } });
+    const smAntes = x.salario_minimo_ano_anterior;
+    const reaisBi = (n) => `R$ ${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} bi`;
+    const cartoes = [];
+    if (v.salario_minimo != null) cartoes.push({ ic: 'fa-wallet', nome: 'Salário mínimo', valor: brl(v.salario_minimo), cmp: smAntes ? `Hoje: ${brl(smAntes)} (${((v.salario_minimo / smAntes - 1) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% a mais)` : '' });
+    if (v.saude_bi != null) cartoes.push({ ic: 'fa-heart-pulse', nome: 'Saúde', valor: reaisBi(v.saude_bi), cmp: 'Postos de saúde, hospitais e investimentos do Novo PAC' });
+    if (v.educacao_basica_bi != null) cartoes.push({ ic: 'fa-graduation-cap', nome: 'Educação básica', valor: reaisBi(v.educacao_basica_bi), cmp: 'Escolas e creches do país' });
+    if (v.merenda_bi != null) cartoes.push({ ic: 'fa-utensils', nome: 'Merenda escolar', valor: reaisBi(v.merenda_bi), cmp: 'Alimentação nas escolas públicas' });
+    const sel = h && h[ate];
+    const nota = de ? `Valores na posição de: ${de.documento}.`
+        : sel && ate > 0 ? `Ainda não há valores novos lançados para "${sel.documento}". Os cards mostram a proposta original do Governo.`
+        : 'Valores da proposta original do Governo.';
+    return `${cartoes.length ? `<div class="bolso">${cartoes.map((c) => `<div class="bolso-card"><p class="bolso-nome"><i class="fa-solid ${c.ic}" aria-hidden="true"></i>${esc(c.nome)}</p>
+        <p class="bolso-valor">${esc(c.valor)}</p><p class="bolso-nota">${esc(c.cmp)}</p></div>`).join('')}</div>` : ''}
+        <p class="dado-nota">${esc(nota)}</p>`;
+}
+function ligarFilme(r, loa) {
+    const alvo = $('bolsoCards');
+    if (!alvo || !loa) return;
+    const h = loa.historico_alteracoes;
+    const marcar = (i) => {
+        alvo.innerHTML = cardsBolso(r.proposta.resumo, h, i);
+        document.querySelectorAll('.filme-etapa').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+        document.querySelectorAll('.filme-lista li').forEach((li) => li.classList.toggle('sel', Number(li.dataset.linha) === i));
+    };
+    document.querySelectorAll('.filme-etapa').forEach((b) => b.addEventListener('click', () => marcar(Number(b.dataset.i))));
+    const atual = h.findIndex((x) => x.status === 'em_andamento');
+    marcar(atual >= 0 ? atual : 0);
+}
+
 function barra(p, cor = 'bg-brand-500') { return `<div class="mt-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full ${cor}" style="width:${Math.max(1, Math.min(100, p))}%"></div></div>`; }
 
-function cartaoProposta(r) {
+function cartaoProposta(r, loa) {
     const pr = r.proposta;
     if (!pr) return '';
     const x = pr.resumo, t = x && x.totais;
@@ -671,22 +885,6 @@ function cartaoProposta(r) {
     const refin = t.refinanciamento_divida != null && total ? pctDe(t.refinanciamento_divida) : null;
     const aviso = refin != null ? `<p class="mt-3 text-sm" style="max-width:70ch">Cerca de <b>${esc(refin.toLocaleString('pt-BR', { maximumFractionDigits: 0 }))}%</b> do total é só a dívida sendo renovada. Esse dinheiro não vira escola, posto de saúde nem benefício. <a class="underline" href="financiamento.html">Entender melhor</a>.</p>` : '';
 
-    // 2) impacto direto no seu bolso: salário mínimo, saúde, educação e merenda
-    const dest = x.destaques || [];
-    const soma = (re) => dest.filter((d) => re.test(d.rotulo) && d.unidade !== 'reais').reduce((s, d) => s + d.valor, 0);
-    const achou = (re) => dest.find((d) => re.test(d.rotulo));
-    const sm = dest.find((d) => d.unidade === 'reais'), smAntes = x.salario_minimo_ano_anterior;
-    const cartoes = [];
-    if (sm) {
-        const dif = smAntes ? (sm.valor / smAntes - 1) * 100 : null;
-        cartoes.push({ ic: 'fa-wallet', nome: 'Salário mínimo', valor: brl(sm.valor), cmp: smAntes ? `Hoje: ${brl(smAntes)} (${dif.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% a mais)` : '' });
-    }
-    if (dest.some((d) => /^Saúde/.test(d.rotulo))) cartoes.push({ ic: 'fa-heart-pulse', nome: 'Saúde', valor: reaisBi(soma(/^Saúde/)), cmp: 'Postos de saúde, hospitais e investimentos do Novo PAC' });
-    const ed = achou(/^Educação/); if (ed) cartoes.push({ ic: 'fa-graduation-cap', nome: 'Educação básica', valor: reaisBi(ed.valor), cmp: 'Escolas e creches do país' });
-    const mer = achou(/Alimenta.{1,3}o escolar|PNAE/i); if (mer) cartoes.push({ ic: 'fa-utensils', nome: 'Merenda escolar', valor: reaisBi(mer.valor), cmp: 'Alimentação nas escolas públicas' });
-    const grade = cartoes.length ? `<div class="bolso">${cartoes.map((c) => `<div class="bolso-card"><p class="bolso-nome"><i class="fa-solid ${c.ic}" aria-hidden="true"></i>${esc(c.nome)}</p>
-        <p class="bolso-valor">${esc(c.valor)}</p><p class="bolso-nota">${esc(c.cmp)}</p></div>`).join('')}</div>` : '';
-
     // 3) comparação com o ano anterior, em uma frase
     const comp = pr.comparacao
         ? `<p class="text-sm mt-2">${pr.comparacao.variacao_pct >= 0 ? '' : '−'}${Math.abs(pr.comparacao.variacao_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ${pr.comparacao.variacao_pct >= 0 ? 'a mais' : 'a menos'} que o orçamento de ${esc(pr.comparacao.ano_base)} (${esc(reaisCurto(pr.comparacao.valor_base))}).</p>` : '';
@@ -696,50 +894,11 @@ function cartaoProposta(r) {
         <div class="mt-4"><p class="text-xs text-slate-500">Proposta do Governo para ${esc(pr.ementa_ano)}, somando tudo o que se pretende arrecadar e gastar</p>
             <p class="text-3xl font-extrabold">${esc(reaisCurto(total))}</p>${comp}</div>
         <h4 class="bolso-titulo">Para onde vai o dinheiro</h4>${bolo}${aviso}
-        ${grade ? `<h4 class="bolso-titulo">Impacto direto no seu bolso</h4>${grade}` : ''}
+        ${filmeVotacao(loa)}
+        <h4 class="bolso-titulo">Impacto direto no seu bolso</h4><div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>
         <p class="prazo"><b>Prazo:</b> o Congresso precisa votar o orçamento até <b>22 de dezembro</b>, fim do ano legislativo.</p>
         ${links}
         <p class="text-[11px] text-slate-400 mt-2">São os números da proposta do Governo: o Congresso pode alterá-la antes de aprovar.</p>`, 'mt-4');
-}
-
-/* Pontos principais do texto da lei (PPA e LDO vêm da API; a LOA usa o resumo da proposta que já vem com o ciclo) */
-function pontoItem(i) {
-    const cab = `<p class="pt-rot">${esc(i.rotulo)}${i.artigo ? ` <span>· ${esc(i.artigo)}</span>` : ''}</p>`;
-    if (i.lista) return `<div class="pt-item">${cab}<ol class="pt-lista">${i.lista.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>${i.nota ? `<p class="pt-txt">${esc(i.nota)}</p>` : ''}</div>`;
-    return `<div class="pt-item">${cab}<p class="pt-num">${esc(i.valor)}</p><p class="pt-txt">${esc(i.texto)}</p></div>`;
-}
-function cartaoPontos(d) {
-    const nome = d.tipo === 'PPA' ? 'Plano Plurianual (PPA)' : 'Lei de Diretrizes Orçamentárias (LDO)';
-    return cartao(`<h3 class="font-bold">Principais pontos: ${esc(nome)}</h3>
-        <p class="text-xs text-slate-500">${esc(d.proposicao)}${d.virou_lei ? ' · já virou lei' : ' · ainda em votação no Congresso'}</p>
-        <div class="pt-grade">${d.itens.map(pontoItem).join('')}</div>
-        <p class="pt-aviso">${esc(d.aviso)}</p>
-        <p class="text-xs mt-2 space-x-3"><a class="underline text-brand-700 dark:text-brand-400" target="_blank" rel="noopener" href="${esc(urlSegura(d.url_texto))}">Ler o texto completo</a>
-            <a class="underline text-brand-700 dark:text-brand-400" target="_blank" rel="noopener" href="${esc(urlSegura(d.url_tramitacao))}">Acompanhar na Câmara</a></p>`, 'mt-4');
-}
-const _pontos = {};
-function ligarPontos(r) {
-    const botoes = [...document.querySelectorAll('.ciclo-abrir')];
-    const alvo = $('pontosLei');
-    let aberto = null;
-    async function mostrar(tipo) {
-        aberto = tipo;
-        botoes.forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.tipo === tipo)));
-        if (!tipo) { alvo.innerHTML = ''; return; }
-        if (tipo === 'LOA') {
-            alvo.innerHTML = cartaoProposta(r) || cartao('<p class="text-sm text-slate-600 dark:text-slate-300">Não há projeto da LOA em votação agora.</p>', 'mt-4');
-            return;
-        }
-        alvo.innerHTML = carregando('Lendo o texto do projeto (na primeira vez pode levar alguns segundos)…');
-        try {
-            const d = _pontos[tipo] || (_pontos[tipo] = await api('/api/orcamento/pontos/' + tipo));
-            if (aberto === tipo) alvo.innerHTML = cartaoPontos(d);
-        } catch (e) {
-            if (aberto === tipo) alvo.innerHTML = cartao('<p class="text-sm text-slate-600 dark:text-slate-300">Não conseguimos ler os pontos deste documento agora. Use o link da tramitação no cartão para abrir o texto.</p>', 'mt-4');
-        }
-    }
-    botoes.forEach((b) => b.addEventListener('click', () => mostrar(aberto === b.dataset.tipo ? null : b.dataset.tipo)));
-    if (r.proposta) mostrar('LOA');
 }
 
 function cartaoLocal(r) {
@@ -808,9 +967,12 @@ async function carregarCiclo() {
     if (ente == null) { $('resCiclo').innerHTML = pedirCidade(); return; }
     $('resCiclo').innerHTML = carregando('Consultando as fontes oficiais (na primeira vez, o texto do projeto do orçamento é lido do PDF e pode levar alguns segundos)…');
     try {
-        const r = await buscarCiclo(ente);
-        $('resCiclo').innerHTML = linhaDoTempo(r) + (r.esfera === 'uniao' ? '<div id="pontosLei" aria-live="polite"></div>' : cartaoLocal(r)) + detalhes(r);
-        if (r.esfera === 'uniao') ligarPontos(r);
+        const [r, loaBruta] = await Promise.all([buscarCiclo(ente), buscarLoa()]);
+        if (ente !== codigoEnte()) return; // a esfera mudou enquanto a resposta vinha
+        const loa = r.proposta ? loaDe(loaBruta, r.proposta.proposicao) : null;
+        $('resCiclo').innerHTML = linhaDoTempo(r, loaBruta) + (r.esfera === 'uniao' ? cartaoProposta(r, loa) : cartaoLocal(r)) + detalhes(r);
+        ligarAlternadores($('resCiclo'));
+        if (r.esfera === 'uniao') { preencherPontos(r); ligarFilme(r, loa); }
     } catch (e) { $('resCiclo').innerHTML = mensagemErro(e); }
 }
 
