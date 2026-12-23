@@ -55,7 +55,7 @@ const NAVEGACAO = [
     { id: 'planos', paginas: ['planos', 'analise-planos', 'resultados', 'partidos'], href: PLANOS_VISIVEIS ? 'planos.html' : 'resultados.html', icone: 'fa-flag', rotulo: 'Partidos e cadeiras' },
     { id: 'de-olho', paginas: ['de-olho'], href: 'de-olho-no-governo.html', icone: 'fa-eye', rotulo: 'De olho no governo' },
     { id: 'politicas', paginas: ['politicas'], href: 'politicas.html', icone: 'fa-landmark', rotulo: 'Políticas públicas' },
-    { id: 'orcamento', paginas: ['economia', 'fiscal', 'orcamento', 'tesouro', 'guia-tributos', 'tributos', 'simuladores', 'macro', 'divida-historico', 'financiamento', 'divida-risco', 'ciclo'], href: 'economia.html', icone: 'fa-coins', rotulo: 'Orçamento e contas públicas' },
+    { id: 'orcamento', paginas: ['economia', 'fiscal', 'orcamento', 'tesouro', 'guia-tributos', 'tributos', 'simuladores', 'macro', 'divida-historico', 'financiamento', 'divida-risco', 'radar-fiscal', 'ciclo'], href: 'economia.html', icone: 'fa-coins', rotulo: 'Orçamento e contas públicas' },
 ];
 const NAV_GLOSSARIO = { id: 'glossario', paginas: ['glossario'], href: 'glossario.html', icone: 'fa-book', rotulo: 'Glossário' };
 // Subnavegação: cada área do menu tem telas focadas, escolhidas por abas no topo da página.
@@ -77,11 +77,11 @@ const SUBNAVEGACAO = {
         { id: 'partidos', href: 'partidos.html', rotulo: 'Evolução e afinidade dos partidos' },
     ],
     orcamento: [
-        { id: 'economia', href: 'economia.html', rotulo: '1 · De onde vem e vai' },
-        { id: 'orcamento', href: 'orcamento.html', rotulo: '2 · Ciclo e leis' },
-        { id: 'fiscal', href: 'economia.html?aba=fiscal', rotulo: '3 · Saúde fiscal' },
-        { id: 'guia-tributos', href: 'guia-tributos.html', rotulo: '4 · Guia de tributos' },
-        { id: 'tesouro', href: 'tesourometro.html', rotulo: '5 · Tesourômetro' },
+        { id: 'economia', href: 'economia.html', rotulo: 'De onde vem e vai' },
+        { id: 'orcamento', href: 'orcamento.html', rotulo: 'Ciclo e leis' },
+        { id: 'fiscal', href: 'economia.html?aba=fiscal', rotulo: 'Saúde fiscal' },
+        { id: 'guia-tributos', href: 'guia-tributos.html', rotulo: 'Guia de tributos' },
+        { id: 'tesouro', href: 'tesourometro.html', rotulo: 'Tesourômetro' },
     ],
 };
 // Telas de aprofundamento da mesma área: ficam numa linha secundária e acendem a aba a que pertencem.
@@ -89,6 +89,7 @@ const APROFUNDAR = {
     orcamento: [
         { id: 'tributos', pai: 'economia', href: 'tributos.html', rotulo: 'Inventário de tributos' },
         { id: 'simuladores', pai: 'economia', href: 'simuladores.html', rotulo: 'Simuladores de IR e MEI' },
+        { id: 'radar-fiscal', pai: 'fiscal', href: 'radar-fiscal.html', rotulo: 'Radar do ajuste fiscal' },
         { id: 'macro', pai: 'fiscal', href: 'macro.html', rotulo: 'Indicadores' },
         { id: 'divida-historico', pai: 'fiscal', href: 'divida-historico.html', rotulo: 'História da dívida' },
         { id: 'financiamento', pai: 'fiscal', href: 'financiamento.html', rotulo: 'Dívida e títulos' },

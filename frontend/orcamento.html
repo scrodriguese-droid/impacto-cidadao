@@ -152,23 +152,27 @@
         .resposta { border: 2px solid var(--fg); border-left-width: 10px; padding: .9rem 1rem; }
         .resposta-num { font-family: var(--fonte-titulo); font-size: clamp(2.4rem, 9vw, 3.6rem); line-height: 1.05; margin: .2rem 0; }
         /* índice do ciclo: colunas iguais, sem botão sobrando */
-        .indice-ciclo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin-top: .7rem; }
-        .indice-ciclo [data-ir]:nth-of-type(odd):nth-last-of-type(2) { grid-column: 1 / -1; }
-        @media (min-width: 700px) { .indice-ciclo { grid-template-columns: repeat(var(--colunas), minmax(0, 1fr)) auto; } .indice-ciclo button[data-abrir-tudo] { grid-column: auto; } .indice-ciclo [data-ir]:nth-of-type(odd):nth-last-of-type(2) { grid-column: auto; } }
-        .indice-ciclo button { min-height: 2.75rem; padding: .3rem .4rem; font: 800 .75rem/1.2 var(--fonte-texto); letter-spacing: .06em; text-transform: uppercase; border: 2px solid var(--line); }
-        .indice-ciclo [data-abrir-tudo] { grid-column: 1 / -1; justify-self: end; border-color: transparent; text-decoration: underline; }
         /* separador de seção: faixa cheia, numerada na ordem da página */
         #resCiclo { counter-reset: sec; }
         /* cabeçalho: título à esquerda, seletor de esfera à direita */
         .cab-titulo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .8rem 1.5rem; }
         .cab-titulo > div:first-child { flex: 1 1 22rem; min-width: 0; }
         .cab-titulo h1 { font-size: clamp(2.2rem, 5vw, 3.4rem) !important; margin-bottom: 1rem; }
-        #segEsfera[hidden] { display: none !important; }
-        @media (max-width: 639px) { .cab-titulo > #segEsfera { flex: 1 1 100%; } }
         /* índice: acompanha a rolagem */
-        .indice-ciclo { position: sticky; top: 64px; z-index: 30; padding: .5rem 0; background: var(--papel); border-bottom: 3px solid var(--fg); }
+        .indice-ciclo { position: sticky; top: 64px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1rem; margin-top: .7rem; padding: .25rem 0; background: var(--papel); border-bottom: 3px solid var(--fg); }
         @media (min-width: 1024px) { .indice-ciclo { top: 0; } }
-        @media (max-width: 699px) { .indice-ciclo { display: flex; overflow-x: auto; } .indice-ciclo button { flex: none; white-space: nowrap; padding: .3rem .7rem; } }
+        .indice-ciclo .indice-rotulo { font: 800 .7rem/1.2 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+        body .indice-ciclo button { min-height: 2.5rem; padding: 0 !important; border: 0 !important; background: transparent !important; color: var(--fg) !important; box-shadow: none !important; font: 600 .9rem/1.2 var(--fonte-texto) !important; letter-spacing: 0 !important; text-transform: none !important; text-decoration: underline; text-underline-offset: .25em; }
+        body .indice-ciclo button:hover { color: var(--vermelho) !important; }
+        body .indice-ciclo [data-abrir-tudo] { margin-left: auto; color: var(--muted) !important; }
+        @media (max-width: 699px) { .indice-ciclo { flex-wrap: nowrap; overflow-x: auto; } .indice-ciclo > * { flex: none; white-space: nowrap; } }
+        .onde { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-top: 1.1rem; }
+        .onde label { font: 800 .72rem/1.2 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; }
+        .onde select { min-height: 2.75rem; padding: 0 2.2rem 0 .8rem; border: 2px solid var(--fg) !important; background-color: var(--papel); color: var(--fg); font: 800 .85rem var(--fonte-texto); }
+        .onde #blocoCidade[hidden] { display: none; }
+        .ponte { font: 600 .9rem/1.4 var(--fonte-texto); text-decoration: underline; text-underline-offset: .25em; }
+        .onde-regras { margin-left: auto; }
+        @media (max-width: 639px) { .onde-regras { margin-left: 0; flex: 1 1 100%; } }
         /* separador de seção: faixa cheia, numerada como nas demais páginas */
         #resCiclo { counter-reset: sec; }
         .sec { margin-top: 4rem; scroll-margin-top: 8.5rem; }
@@ -203,15 +207,6 @@
         .pt-lista { margin: .5rem 0 0 1.1rem; padding: 0; list-style: decimal; font-size: .84rem; line-height: 1.5; }
         .pt-lista li { margin-top: .25rem; }
         .pt-aviso { margin-top: .8rem; font-size: .76rem; line-height: 1.5; color: var(--muted); max-width: 80ch; }
-        .abas-orc { display: flex; flex-wrap: wrap; gap: 0; margin-top: 1.1rem; border-bottom: 3px solid var(--fg); }
-        .abas-orc button { flex: 1 1 auto; padding: .65rem .9rem; font: 800 .74rem/1.2 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; text-align: left; border: 2px solid var(--line); border-bottom: 0; margin-right: -2px; background: transparent; color: var(--muted); cursor: pointer; }
-        .abas-orc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .abas-orc button { margin: 0 !important; text-align: center; }
-        .abas-orc button + button { border-left: 0; }
-        @media (max-width: 639px) { .abas-orc button { padding: .55rem .2rem; font-size: .66rem; letter-spacing: .02em; } }
-        @media (max-width: 639px) { #segEsfera { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } #segEsfera button { justify-content: center; padding-left: .2rem; padding-right: .2rem; } }
-        .abas-orc button[aria-selected="true"] { background: var(--fg); color: var(--papel); border-color: var(--fg); }
-        .abas-orc button:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
         .art-card[hidden], .art-mais[hidden], [role="tabpanel"][hidden] { display: none !important; }
         .filtro-art { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
         .filtro-art button { padding: .35rem .7rem; font: 800 .68rem/1.2 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; border: 2px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
@@ -262,7 +257,6 @@
         <h1 class="text-2xl font-extrabold tracking-tight">Leis do orçamento: PPA, LDO e LOA</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Em que fase do planejamento o governo está e o que isso muda na prática. Fontes oficiais, sem estimativas nossas.</p>
         </div>
-        <div id="segEsfera" class="inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800" role="radiogroup" aria-label="Esfera de governo" hidden></div>
     </div>
 
     <section class="hoje" id="hoje" aria-labelledby="tHoje">
@@ -271,13 +265,8 @@
         <div id="resHoje" aria-live="polite"><p class="text-sm text-slate-500 mt-2">Consultando as fontes oficiais…</p></div>
     </section>
 
-    <nav class="abas-orc" role="tablist" aria-label="Seções da página">
-        <button type="button" role="tab" id="tab-regras" aria-controls="aba-regras" data-aba="regras">1 · Arcabouço orçamentário</button>
-        <button type="button" role="tab" id="tab-votacao" aria-controls="aba-votacao" data-aba="votacao">2 · Ciclo orçamentário</button>
-        <button type="button" role="tab" id="tab-radar" aria-controls="aba-radar" data-aba="radar">3 · Radar fiscal</button>
-    </nav>
-
-    <div id="aba-regras" role="tabpanel" aria-labelledby="tab-regras">
+    <div id="aba-regras">
+    <p class="mt-4"><a class="ponte" href="#votacao">Voltar ao ciclo orçamentário</a></p>
     <nav class="indice sticky top-16 z-30" aria-label="Nesta aba">
         <a href="#sec-tripe">Tripé PPA, LDO e LOA</a>
         <a href="#sec-lrf">Lei de Responsabilidade Fiscal</a>
@@ -506,12 +495,11 @@
 
     </div>
 
-    <div id="aba-votacao" role="tabpanel" aria-labelledby="tab-votacao" hidden>
-    <div class="mt-3">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 shadow-sm text-sm">
-            <i class="fa-solid fa-location-dot text-rose-500" aria-hidden="true"></i>
-            <span class="font-medium">Cidade:</span>
-            <div class="relative">
+    <div id="aba-votacao" hidden>
+    <div class="onde">
+        <label for="selEsfera">Vendo dados de</label>
+        <select id="selEsfera"></select>
+            <div class="relative" id="blocoCidade">
                 <button id="btnCidade" type="button" class="inline-flex items-center gap-1.5 font-bold bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 rounded-full px-3.5 py-1.5 hover:opacity-90" aria-expanded="false" aria-controls="popCidade">
                     <i class="fa-solid fa-city text-xs" aria-hidden="true"></i><span id="cidadeRotulo">Escolher cidade</span>
                 </button>
@@ -522,9 +510,8 @@
                     <ul id="cidadeLista" class="mt-1 max-h-60 overflow-auto text-sm" role="listbox"></ul>
                 </div>
             </div>
-        </div>
+        <a class="ponte onde-regras" href="#regras">Entenda as regras: PPA, LDO, LOA e LRF</a>
     </div>
-
 
     <!-- ========================= B. CICLO ========================= -->
     <section class="mt-6" aria-labelledby="tCiclo">
@@ -534,15 +521,6 @@
 
     </div>
 
-    <div id="aba-radar" role="tabpanel" aria-labelledby="tab-radar" hidden>
-    <!-- ========================= C. RADAR DO AJUSTE FISCAL ========================= -->
-    <section id="radar-ajuste" class="mt-10 scroll-mt-24" aria-labelledby="tRadar">
-        <div id="resRadar" aria-live="polite">
-            <h2 id="tRadar" class="text-xl font-bold flex items-center"><i class="fa-solid fa-satellite-dish text-brand-600 mr-2.5" aria-hidden="true"></i>Radar do orçamento: ajuste fiscal</h2>
-            <p class="text-sm text-slate-500 mt-2"><i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>Carregando…</p>
-        </div>
-    </section>
-    </div>
 </main>
 
 <div id="rodape"></div>
@@ -585,14 +563,11 @@ const carregando = (t) => `<p class="text-sm text-slate-500"><i class="fa-solid 
 const rodapeFonte = (r) => `<p class="text-[11px] text-slate-400 mt-3">Fonte: ${esc(r.fonte && r.fonte.nome ? r.fonte.nome : r.fonte || '')}. Consultado em ${esc(fmtDataHora(r.consultado_em))}.</p>`;
 
 function desenharEsfera() {
-    $('segEsfera').innerHTML = ESFERAS.map((x) => `<button type="button" role="radio" aria-checked="${E.esfera === x.id}" data-esfera="${x.id}"
-        class="px-3.5 py-2 rounded-xl text-sm font-semibold ${E.esfera === x.id ? 'bg-white dark:bg-slate-700 shadow text-brand-700 dark:text-brand-300' : 'text-slate-500'}">
-        <i class="fa-solid ${x.icone} mr-1.5 text-xs" aria-hidden="true"></i>${x.rotulo}</button>`).join('');
+    $('selEsfera').innerHTML = ESFERAS.map((x) => `<option value="${x.id}" ${E.esfera === x.id ? 'selected' : ''}>${x.rotulo}</option>`).join('');
+    $('blocoCidade').hidden = E.esfera === 'uniao';
 }
-$('segEsfera').addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-esfera]');
-    if (!b || b.dataset.esfera === E.esfera) return;
-    E.esfera = b.dataset.esfera; guardar('ic_esfera_economia', E.esfera); atualizar();
+$('selEsfera').addEventListener('change', (ev) => {
+    E.esfera = ev.target.value; guardar('ic_esfera_economia', E.esfera); atualizar();
 });
 
 /* ---------- cidade ---------- */
@@ -1034,7 +1009,7 @@ function cartaoProposta(r, loa) {
             <p class="text-sm" title="Situação oficial: ${esc(pr.situacao)}"><b>Orçamento ${esc(pr.ementa_ano)}: ${esc(so ? so.rotulo : 'em votação no Congresso')}</b></p>
             <p class="resposta-num">${esc(reaisCurto(total))}</p>${va ? `<p>${seloVariacao(loa)}</p>` : '<p class="text-sm">Valor da proposta do Governo.</p>'}
             <p class="text-sm mt-2" style="max-width:70ch"><b>Próximo passo:</b> ${esc(proximo)}</p></div>
-        <nav class="indice-ciclo" style="--colunas:${indice.length}" aria-label="Nesta página">${indice.map(([id, nome]) => `<button type="button" data-ir="${id}">${esc(nome)}</button>`).join('')}<button type="button" data-abrir-tudo aria-pressed="false">Abrir tudo</button></nav>
+        <nav class="indice-ciclo" aria-label="Nesta página"><span class="indice-rotulo">Nesta página</span>${indice.map(([id, nome]) => `<button type="button" data-ir="${id}">${esc(nome)}</button>`).join('')}<button type="button" data-abrir-tudo aria-pressed="false">Abrir tudo</button></nav>
         ${secao('secBolso', 'Impacto direto no seu bolso', `<div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>`,
             va && !loa.historico_alteracoes.some((h) => h.impacto) ? 'Proposta original' : '')}
         ${secao('secVai', 'Para onde vai o dinheiro', `${bolo}${aviso}${dobra('O que entra nesse total', '', `<p class="text-sm" style="max-width:70ch">${esc(explicaTotal(pr, loa))}</p>`)}`)}
@@ -1097,8 +1072,8 @@ async function carregarHoje() {
             <button type="button" class="hoje-mais" id="hojeMais">Ver detalhes no ciclo orçamentário</button>`;
         $('hojeMais').addEventListener('click', () => {
             if (E.esfera !== 'uniao') { E.esfera = 'uniao'; guardar('ic_esfera_economia', E.esfera); atualizar(); }
-            abrirAba('votacao', true);
-            $('tab-votacao').focus();
+            location.hash = 'votacao';
+            $('selEsfera').focus();
         });
     } catch (e) { $('hoje').hidden = true; }
 }
@@ -1119,10 +1094,9 @@ function ligarIndice(raiz) {
         tudo.textContent = abrir ? 'Fechar tudo' : 'Abrir tudo';
     });
 }
-/* na aba do ciclo da União a resposta já vem no topo: o quadro "hoje" seria repetição */
+/* no ciclo, o quadro "hoje" da União seria repetição ou assunto de outra esfera: fica só nas regras */
 function ajustarHoje() {
-    $('segEsfera').hidden = $('aba-votacao').hidden;
-    $('hoje').style.display = E.esfera === 'uniao' && !$('aba-votacao').hidden ? 'none' : '';
+    $('hoje').style.display = $('aba-votacao').hidden ? '' : 'none';
 }
 
 async function carregarCiclo() {
@@ -1157,147 +1131,22 @@ document.querySelectorAll('.lrf-tab').forEach((t) => {
     t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((c, i) => { if (c.tagName === 'TD') c.dataset.rot = cab[i]; }));
 });
 
-/* ---------- abas: aprender (regras), acompanhar a votação, radar fiscal ---------- */
-const ABAS = ['regras', 'votacao', 'radar'];
-function abrirAba(nome, atualizarHash) {
-    if (!ABAS.includes(nome)) nome = 'regras';
-    ABAS.forEach((a) => {
-        const sel = a === nome;
-        $('tab-' + a).setAttribute('aria-selected', String(sel));
-        $('tab-' + a).tabIndex = sel ? 0 : -1;
-        $('aba-' + a).hidden = !sel;
-    });
-    if (atualizarHash) { try { history.replaceState(null, '', '#' + nome); } catch (e) { /* sem histórico */ } }
+/* ---------- duas vistas: o ciclo (padrão) e as regras, abertas por link ---------- */
+function abrirVista() {
+    const hash = (location.hash || '').slice(1);
+    if (hash === 'radar' || hash === 'radar-ajuste') { location.replace('radar-fiscal.html'); return; }
+    // âncoras de dentro das regras (#tArc, #tLrf, #sec-tripe...) abrem a vista das regras
+    const alvo = hash && $(hash);
+    const regras = hash === 'regras' || !!(alvo && $('aba-regras').contains(alvo));
+    const mudou = $('aba-regras').hidden === regras;
+    $('aba-regras').hidden = !regras;
+    $('aba-votacao').hidden = regras;
     ajustarHoje();
+    if (mudou && alvo && alvo !== $('aba-regras') && alvo !== $('aba-votacao')) alvo.scrollIntoView();
+    else if (mudou && (hash === 'regras' || hash === 'votacao')) window.scrollTo(0, 0);
 }
-document.querySelectorAll('.abas-orc button').forEach((b, i, todos) => {
-    b.addEventListener('click', () => abrirAba(b.dataset.aba, true));
-    b.addEventListener('keydown', (e) => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!d) return;
-        const alvo = todos[(i + d + todos.length) % todos.length];
-        alvo.focus(); abrirAba(alvo.dataset.aba, true); e.preventDefault();
-    });
-});
-abrirAba((location.hash || '').slice(1).replace('radar-ajuste', 'radar'), false);
-
-/* ---------- C. radar do ajuste fiscal (conteúdo editável em assets/ajuste-fiscal.json) ---------- */
-/* tema de cada artigo, para o filtro rápido (classificação nossa, só para organizar a leitura) */
-const TEMAS = [['todos', 'Todos'], ['limite', 'Limite de gastos'], ['tributos', 'Tributos'], ['servidores', 'Funcionalismo e previdência'], ['outros', 'Demais temas']];
-const TEMA_ART = { 1: 'limite', 3: 'limite', 6: 'limite', 13: 'limite', 14: 'limite', 15: 'limite', 16: 'limite', 2: 'tributos', 4: 'tributos', 9: 'tributos',
-    7: 'servidores', 8: 'servidores', 12: 'servidores' };
-const ART_VISIVEIS = 4;
-function ligarFiltroArtigos() {
-    const cards = [...document.querySelectorAll('#resRadar .art-card')];
-    const chips = [...document.querySelectorAll('#resRadar .filtro-art button')];
-    const mais = document.getElementById('artMais');
-    let tema = 'todos', aberto = false;
-    const aplicar = () => {
-        let n = 0, ocultos = 0;
-        cards.forEach((c) => {
-            const ok = tema === 'todos' || c.dataset.tema === tema;
-            const corte = tema === 'todos' && !aberto && n >= ART_VISIVEIS;
-            if (ok) n++;
-            c.hidden = !ok || corte;
-            if (ok && corte) ocultos++;
-        });
-        mais.hidden = !ocultos;
-        mais.textContent = `Ver os restantes ${ocultos} artigos do projeto`;
-        chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === tema)));
-    };
-    chips.forEach((b) => b.addEventListener('click', () => { tema = b.dataset.tema; aplicar(); }));
-    mais.addEventListener('click', () => { aberto = true; aplicar(); });
-    aplicar();
-}
-function desenharRadar(d) {
-    const dataBR = d.atualizado_em ? d.atualizado_em.split('-').reverse().join('/') : '—';
-    const gatilho = `<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5">
-        <h3 class="font-bold"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1.5" aria-hidden="true"></i>${esc(d.gatilho.titulo)}</h3>
-        ${d.gatilho.paragrafos.map((p) => `<p class="text-sm mt-2 text-slate-700 dark:text-slate-300" style="max-width:70ch">${esc(p)}</p>`).join('')}</div>`;
-
-    const SELO = {
-        mantido: ['Mantido no Senado', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'],
-        alterado: ['Alterado no Senado', 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'],
-        removido: ['Fora do texto do Senado', 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'],
-    };
-    const artigos = d.artigos.map((a, i) => {
-        const [rot, cor] = SELO[a.senado.estado] || SELO.mantido;
-        return `<article data-tema="${TEMA_ART[parseInt(a.n, 10)] || 'outros'}" data-i="${i}" class="art-card rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h4 class="font-bold"><span class="text-brand-700 dark:text-brand-400">Art. ${esc(a.n)}</span> · ${esc(a.titulo)}</h4>
-                <span class="rounded-full ${cor}" style="display:inline-block !important;font-size:.58rem !important;padding:.1rem .5rem !important;line-height:1.3 !important;border-width:1px !important">${esc(rot)}</span></div>
-            <p class="text-sm mt-2 text-slate-800 dark:text-slate-100">${esc(a.resumo)}</p>
-            <details class="mt-4"><summary class="cursor-pointer text-sm font-semibold text-brand-700 dark:text-brand-400">Entender melhor</summary>
-                <div class="mt-3 ml-4 sm:ml-6 space-y-2">
-                ${a.traducao ? `<div class="rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 p-4"><p class="text-[11px] font-bold uppercase tracking-wide text-sky-700 dark:text-sky-300"><i class="fa-solid fa-language mr-1" aria-hidden="true"></i>Traduzindo para o dia a dia</p><p class="text-sm mt-1.5 text-slate-800 dark:text-slate-100">${esc(a.traducao)}</p></div>
-                <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500 pt-1">Em linguagem técnica</p>` : ''}
-                ${a.explicacao.map((p) => `<p class="text-sm text-slate-700 dark:text-slate-300">${esc(p)}</p>`).join('')}
-                ${a.analise ? `<div class="rounded-xl border border-slate-300 dark:border-slate-600 p-4 mt-2"><p class="text-[11px] font-bold uppercase tracking-wide text-slate-500"><i class="fa-solid fa-magnifying-glass-chart mr-1" aria-hidden="true"></i>${esc(a.analise.titulo)}</p>
-                    ${a.analise.blocos.map((b) => `<h6 class="font-bold text-sm mt-3">${esc(b.titulo)}</h6>${b.paragrafos.map((p) => `<p class="text-sm mt-1.5 text-slate-700 dark:text-slate-300">${esc(p)}</p>`).join('')}`).join('')}</div>` : ''}
-                <p class="text-xs rounded-lg bg-slate-100 dark:bg-slate-900/60 p-3 text-slate-600 dark:text-slate-400"><b>No Senado:</b> ${esc(a.senado.nota)}</p></div></details></article>`;
-    }).join('');
-
-    const faq = (d.faq || []).map((f) => `<details class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
-        <summary class="cursor-pointer font-semibold">${esc(f.p)}</summary>
-        <div class="mt-3 ml-4 sm:ml-6 space-y-2">${f.r.map((p) => `<p class="text-sm text-slate-700 dark:text-slate-300">${esc(p)}</p>`).join('')}</div></details>`).join('');
-
-    const nomeAu = (x) => `${esc(x.nome)} (${esc(x.partido)}/${esc(x.uf)})`;
-    const corRes = (r) => /Aprovad/.test(r) ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300';
-    const em = d.emendas;
-    const emHtml = em ? `<h3 class="bolso-titulo">${esc(em.titulo)}</h3>
-        <p class="text-xs text-slate-500 mt-1">${esc(em.intro)}</p>
-        <h4 class="font-bold mt-4">Emendas decididas no Plenário do Senado</h4>
-        <div class="space-y-3 mt-2">${em.principais.map((x) => `<article class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1"><h5 class="font-bold"><span class="text-brand-700 dark:text-brand-400">Emenda ${esc(x.n)}</span> · ${esc(x.titulo)}</h5>
-                <span class="rounded-full ${corRes(x.resultado)}" style="display:inline-block !important;font-size:.58rem !important;padding:.1rem .5rem !important;line-height:1.3 !important;border-width:1px !important">${/Aprovad/.test(x.resultado) ? 'Aprovada' : 'Rejeitada'}</span></div>
-            <p class="text-xs text-slate-500 mt-1"><b>Autoria:</b> ${esc(x.autor)}</p>
-            <p class="text-sm mt-2 text-slate-800 dark:text-slate-100">${esc(x.conteudo)}</p>
-            <p class="text-xs mt-2 rounded-lg bg-slate-100 dark:bg-slate-900/60 p-3 text-slate-600 dark:text-slate-400"><b>Resultado:</b> ${esc(x.resultado)}</p></article>`).join('')}</div>
-        <h4 class="font-bold mt-5">Votações em separado (destaques)</h4>
-        <ul class="mt-2 space-y-2">${em.destaques.map((x) => `<li class="text-sm text-slate-700 dark:text-slate-300"><b>${esc(x.alvo)}</b> · pedido por ${esc(x.autor)}. ${esc(x.resultado)}</li>`).join('')}</ul>
-        <details class="mt-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4"><summary class="cursor-pointer font-semibold">Todas as ${em.lista.length} emendas, com autor, partido e conteúdo</summary>
-            <ul class="mt-3 ml-1 divide-y divide-slate-200 dark:divide-slate-700">${em.lista.map((x) => `<li class="py-2.5 text-sm">
-                <p><b>Emenda ${esc(x.n)}</b> <span class="text-xs text-slate-500">· ${x.turno === 'suplementar' ? 'turno suplementar' : '1º turno'}</span>${x.resultado ? ` <span class="text-xs font-semibold">· ${esc(x.resultado)}</span>` : ''}</p>
-                <p class="text-xs text-slate-500">${x.autores.map(nomeAu).join(', ')}</p>
-                <p class="text-slate-700 dark:text-slate-300">${esc(x.resumo)}${x.url ? ` <a class="underline text-brand-700 dark:text-brand-400 text-xs" target="_blank" rel="noopener" href="${esc(urlSegura(x.url))}">Texto</a>` : ''}</p></li>`).join('')}</ul></details>` : '';
-
-    const etapas = d.congresso.etapas.map((e) => {
-        const ic = e.estado === 'feito' ? '<span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white text-xs flex items-center justify-center"><i class="fa-solid fa-check" aria-hidden="true"></i></span>'
-            : e.estado === 'atual' ? '<span class="shrink-0 w-6 h-6 rounded-full bg-amber-500 text-white text-xs flex items-center justify-center ring-4 ring-amber-200 dark:ring-amber-900"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>'
-            : '<span class="shrink-0 w-6 h-6 rounded-full border-2 border-slate-300 dark:border-slate-600"></span>';
-        const atual = e.estado === 'atual';
-        return `<li class="flex items-start gap-3 ${atual ? 'rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 p-3 -mx-1' : ''}"${atual ? ' aria-current="step"' : ''}>${ic}
-            <div class="${e.estado === 'pendente' ? 'text-slate-500' : ''}"><p class="text-sm ${atual ? 'font-extrabold text-amber-900 dark:text-amber-200' : 'font-medium'}">${esc(e.texto)}${atual ? ' <span class="ml-1 text-[11px] font-bold uppercase tracking-wide bg-amber-500 text-white rounded-full px-2 py-0.5">Você está aqui</span>' : ''}</p>
-            ${e.detalhe ? `<p class="text-xs text-slate-500 dark:text-slate-400">${esc(e.detalhe)}</p>` : ''}</div></li>`;
-    }).join('');
-
-    const fonte = (d.fontes || []).length
-        ? `<p class="text-xs mt-3">Fontes oficiais: ${d.fontes.map((f) => `<a class="underline text-brand-700 dark:text-brand-400" target="_blank" rel="noopener" href="${esc(urlSegura(f.url))}">${esc(f.nome)}</a>`).join(' · ')}</p>` : '';
-
-    $('resRadar').innerHTML = `
-        <h2 id="tRadar" class="text-xl font-bold flex items-center"><i class="fa-solid fa-satellite-dish text-brand-600 mr-2.5" aria-hidden="true"></i>${esc(d.titulo)}</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">${esc(d.subtitulo)}</p>
-        <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-sm">
-            <span><b>Status atual:</b> <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${esc(d.status)}</span></span>
-            <span class="text-slate-500"><b>Atualizado em:</b> <time datetime="${esc(d.atualizado_em)}">${esc(dataBR)}</time></span></div>
-        <div class="mt-4">${gatilho}</div>
-        <h3 class="bolso-titulo">O que diz cada artigo</h3>
-        ${d.artigos_nota ? `<p class="text-xs text-slate-500 mt-1" style="max-width:70ch">${esc(d.artigos_nota)}</p>` : ''}
-        <div class="filtro-art" role="group" aria-label="Filtrar artigos por tema">${TEMAS.map(([k, r]) => `<button type="button" data-tema="${k}" aria-pressed="false">${r}</button>`).join('')}</div>
-        <div class="space-y-3 mt-3">${artigos}</div>
-        <button type="button" id="artMais" class="art-mais" hidden></button>
-        ${emHtml}
-        <h3 class="bolso-titulo">Termômetro no Congresso: onde está a lei?</h3>
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5">
-            <p class="text-sm text-slate-600 dark:text-slate-300" style="max-width:70ch">${esc(d.congresso.intro)}</p>
-            <ol class="mt-4 space-y-3">${etapas}</ol>
-            <p class="text-xs mt-4 text-slate-600 dark:text-slate-400" role="note"><b>Nota:</b> ${esc(d.congresso.nota)}</p>${fonte}</div>
-        ${faq ? `<h3 class="bolso-titulo">Perguntas frequentes</h3><div class="space-y-3 mt-3">${faq}</div>` : ''}`;
-    ligarFiltroArtigos();
-}
-fetch('assets/ajuste-fiscal.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(desenharRadar)
-    .catch(() => { $('resRadar').innerHTML = '<p class="text-sm text-slate-500">Não foi possível carregar o radar agora.</p>'; });
+addEventListener('hashchange', abrirVista);
+abrirVista();
 </script>
 </body>
 </html>
