@@ -243,14 +243,22 @@ function renderLayout(paginaAtual) {
         <button id="btnTema" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Alternar tema claro/escuro">
             <i class="fa-solid fa-moon dark:hidden w-5 text-center" aria-hidden="true"></i><i class="fa-solid fa-sun hidden dark:block text-amber-400 w-5 text-center" aria-hidden="true"></i>
             <span>Tema claro/escuro</span></button>
+        <button id="btnRecolherMenu" type="button" class="hidden lg:flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Recolher menu lateral" aria-controls="menuLateral" aria-expanded="true">
+            <i class="fa-solid fa-angles-left w-5 text-center" aria-hidden="true"></i><span>Recolher menu</span></button>
     </div>
-</aside>`;
+</aside>
+<button id="btnExpandirMenu" type="button" class="hidden fixed top-3 left-3 z-50 w-11 h-11 items-center justify-center bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-200 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Abrir menu lateral" aria-controls="menuLateral" aria-expanded="false" title="Abrir menu">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i></button>`;
         document.body.classList.add('lg:pl-64');
         // em telas grandes não há cabeçalho fixo: as barras “grudadas” das páginas sobem para o topo
         if (!document.getElementById('estiloMenuLateral')) {
             const st = document.createElement('style');
             st.id = 'estiloMenuLateral';
-            st.textContent = '@media (min-width:1024px){ .top-16.sticky, .sticky.top-16 { top: 0 !important; } }';
+            st.textContent = '@media (min-width:1024px){ .top-16.sticky, .sticky.top-16 { top: 0 !important; }'
+                + ' body { transition: padding-left .2s; }'
+                + ' html.menu-recolhido body { padding-left: 0 !important; }'
+                + ' html.menu-recolhido #menuLateral { transform: translateX(-100%) !important; visibility: hidden; }'
+                + ' html.menu-recolhido #btnExpandirMenu { display: flex; } }';
             document.head.appendChild(st);
         }
         const menu = $('menuLateral'), fundo = $('menuFundo'), abrir = $('btnMenu');
@@ -265,6 +273,17 @@ function renderLayout(paginaAtual) {
         menu.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => alternarMenu(false)));
         document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') alternarMenu(false); });
         $('btnTemaMovel').addEventListener('click', () => $('btnTema').click());
+        // recolher o menu no computador (lembra a escolha entre páginas)
+        const raiz = document.documentElement, btnRec = $('btnRecolherMenu'), btnExp = $('btnExpandirMenu');
+        const recolher = (rec, guardar = true) => {
+            raiz.classList.toggle('menu-recolhido', rec);
+            btnRec.setAttribute('aria-expanded', String(!rec));
+            btnExp.setAttribute('aria-expanded', String(!rec));
+            if (guardar) { try { localStorage.setItem('menuRecolhido', rec ? '1' : '0'); } catch (e) { /* sem armazenamento */ } }
+        };
+        try { recolher(localStorage.getItem('menuRecolhido') === '1', false); } catch (e) { /* sem armazenamento */ }
+        btnRec.addEventListener('click', () => { recolher(true); btnExp.focus(); });
+        btnExp.addEventListener('click', () => { recolher(false); btnRec.focus(); });
         const grupo = NAVEGACAO.find((n) => n.paginas.includes(paginaAtual));
         let abas = grupo && SUBNAVEGACAO[grupo.id];
         // fora da época de eleição, as abas de planos ficam ocultas (quem abrir uma delas direto ainda vê todas, para poder navegar)
