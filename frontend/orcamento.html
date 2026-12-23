@@ -159,13 +159,26 @@
         .indice-ciclo [data-abrir-tudo] { grid-column: 1 / -1; justify-self: end; border-color: transparent; text-decoration: underline; }
         /* separador de seção: faixa cheia, numerada na ordem da página */
         #resCiclo { counter-reset: sec; }
-        .sec { margin-top: 4rem; scroll-margin-top: 9rem; }
-        .sec-faixa { counter-increment: sec; display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: 1rem; padding: .5rem .5rem .5rem .9rem; min-height: 3.5rem; background: var(--fg); }
-        .sec-faixa h3 { font-family: var(--fonte-titulo); font-size: 1.3rem; line-height: 1.2; font-weight: 400 !important; letter-spacing: .04em; text-transform: uppercase; color: var(--papel) !important; }
-        .sec-faixa h3::before { content: counter(sec) " · "; }
+        /* cabeçalho: título à esquerda, seletor de esfera à direita */
+        .cab-titulo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .8rem 1.5rem; }
+        .cab-titulo > div:first-child { flex: 1 1 22rem; min-width: 0; }
+        .cab-titulo h1 { font-size: clamp(2.2rem, 5vw, 3.4rem) !important; margin-bottom: 1rem; }
+        #segEsfera[hidden] { display: none !important; }
+        @media (max-width: 639px) { .cab-titulo > #segEsfera { flex: 1 1 100%; } }
+        /* índice: acompanha a rolagem */
+        .indice-ciclo { position: sticky; top: 64px; z-index: 30; padding: .5rem 0; background: var(--papel); border-bottom: 3px solid var(--fg); }
+        @media (min-width: 1024px) { .indice-ciclo { top: 0; } }
+        @media (max-width: 699px) { .indice-ciclo { display: flex; overflow-x: auto; } .indice-ciclo button { flex: none; white-space: nowrap; padding: .3rem .7rem; } }
+        /* separador de seção: faixa cheia, numerada como nas demais páginas */
+        #resCiclo { counter-reset: sec; }
+        .sec { margin-top: 4rem; scroll-margin-top: 8.5rem; }
+        @media (min-width: 1024px) { .sec { scroll-margin-top: 4.5rem; } }
+        .sec-faixa { counter-increment: sec; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; margin-bottom: 1rem; padding: .6rem .9rem; min-height: 3.5rem; background: var(--fg); }
+        .sec-faixa h3 { flex: 1 1 14rem; font-family: var(--fonte-titulo); font-size: 1.3rem; line-height: 1.2; font-weight: 400 !important; letter-spacing: .04em; text-transform: uppercase; color: var(--papel) !important; }
+        .sec-faixa h3::before { content: counter(sec, decimal-leading-zero) " /"; display: block; font: 700 .68rem/1 var(--fonte-texto); letter-spacing: .14em; color: #E5584F; margin-bottom: .35rem; }
+        .dark .sec-faixa h3::before { color: var(--vermelho); }
         .sec-faixa h3:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 4px; }
-        .sec-faixa button { flex: none; min-height: 2.5rem; padding: 0 .7rem; font: 800 .75rem/1 var(--fonte-texto); letter-spacing: .06em; text-transform: uppercase; color: var(--papel) !important; background: transparent !important; border: 2px solid var(--papel) !important; }
-        .sec-faixa button:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
+        .sec-etiqueta { font: 800 .7rem/1 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; color: var(--papel); border: 2px solid var(--papel); padding: .35rem .55rem; }
         #resCiclo .sec .bolo { border-top-width: 1px; margin-top: 0; }
         .anat-3 { display: grid; gap: 1rem; }
         @media (min-width: 800px) { .anat-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -244,8 +257,13 @@
 <div id="cabecalho"></div>
 
 <main id="conteudo" class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-10 flex-grow w-full">
-    <h1 class="text-2xl font-extrabold tracking-tight">Leis do orçamento: PPA, LDO e LOA</h1>
-    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Em que fase do planejamento o governo está e o que isso muda na prática. Fontes oficiais, sem estimativas nossas.</p>
+    <div class="cab-titulo">
+        <div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Leis do orçamento: PPA, LDO e LOA</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Em que fase do planejamento o governo está e o que isso muda na prática. Fontes oficiais, sem estimativas nossas.</p>
+        </div>
+        <div id="segEsfera" class="inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800" role="radiogroup" aria-label="Esfera de governo" hidden></div>
+    </div>
 
     <section class="hoje" id="hoje" aria-labelledby="tHoje">
         <h2 id="tHoje" class="sr-only">Situação atual das leis do orçamento da União</h2>
@@ -489,7 +507,7 @@
     </div>
 
     <div id="aba-votacao" role="tabpanel" aria-labelledby="tab-votacao" hidden>
-    <div class="sticky top-16 z-30 -mx-4 sm:mx-0 px-4 sm:px-0 py-2 mt-3 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur">
+    <div class="mt-3">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 shadow-sm text-sm">
             <i class="fa-solid fa-location-dot text-rose-500" aria-hidden="true"></i>
             <span class="font-medium">Cidade:</span>
@@ -507,7 +525,6 @@
         </div>
     </div>
 
-    <div id="segEsfera" class="mt-3 inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800" role="radiogroup" aria-label="Esfera de governo"></div>
 
     <!-- ========================= B. CICLO ========================= -->
     <section class="mt-6" aria-labelledby="tCiclo">
@@ -807,10 +824,10 @@ function dadosLoa(r, n, loa) {
 }
 const ROTULO_DET = { PPA: 'Prioridades', LDO: 'Metas e riscos', LOA: 'Andamento e documentos' };
 /* bloco que abre: o número principal fica visível mesmo fechado */
-function dobra(titulo, destaque, corpo) {
-    return `<details class="regra-dobra"><summary><span>${esc(titulo)}</span>${destaque ? `<span class="dobra-num">${esc(destaque)}</span>` : ''}</summary><div>${corpo}</div></details>`;
+function dobra(titulo, destaque, corpo, aberta) {
+    return `<details class="regra-dobra"${aberta ? ' open' : ''}><summary><span>${esc(titulo)}</span>${destaque ? `<span class="dobra-num">${esc(destaque)}</span>` : ''}</summary><div>${corpo}</div></details>`;
 }
-const secao = (id, titulo, corpo) => `<section class="sec" id="${id}" aria-labelledby="${id}-t"><div class="sec-faixa"><h3 id="${id}-t" tabindex="-1">${esc(titulo)}</h3><button type="button" data-topo aria-label="Voltar ao topo da seção do ciclo">↑ Topo</button></div>${corpo}</section>`;
+const secao = (id, titulo, corpo, etiqueta) => `<section class="sec" id="${id}" aria-labelledby="${id}-t"><div class="sec-faixa"><h3 id="${id}-t" tabindex="-1">${esc(titulo)}</h3>${etiqueta ? `<span class="sec-etiqueta">${esc(etiqueta)}</span>` : ''}</div>${corpo}</section>`;
 
 function linhaDoTempo(r, loa) {
     const uniao = r.esfera === 'uniao';
@@ -903,7 +920,7 @@ function filmeVotacao(loa) {
             <div class="filme-acoes">${x.status === 'concluido' || x.status === 'em_andamento' ? `<button type="button" class="filme-etapa" data-i="${i}" aria-pressed="false">Ver o impacto nesta etapa</button>` : ''}${x.fonte ? linkExt(x.fonte.url, x.fonte.nome) : ''}</div></div></li>`).join('')}</ol>`;
     const v = valoresLoa(loa), e = loa.emendas, falta = h.find((x) => x.status === 'aguardando');
     const dif = v ? v.para.total - v.de.total : null;
-    return dobra('Placar: Governo x Congresso', dif == null ? '' : `total ${dif >= 0 ? '+' : '−'}${biFilme(Math.abs(dif))}`, placarFilme(loa))
+    return dobra('Placar: Governo x Congresso', dif == null ? '' : `total ${dif >= 0 ? '+' : '−'}${biFilme(Math.abs(dif))}`, placarFilme(loa), true)
         + dobra('Emendas parlamentares', e ? biFilme(e.total_com_adicionais_bi) : '', emendasFilme(loa))
         + dobra('Linha do tempo da votação', falta ? `falta: ${falta.documento}` : '', `${linhas}<p class="dado-nota">Atualizado em ${esc(dataBr(loa.atualizado_em))}.</p>`);
 }
@@ -1018,7 +1035,8 @@ function cartaoProposta(r, loa) {
             <p class="resposta-num">${esc(reaisCurto(total))}</p>${va ? `<p>${seloVariacao(loa)}</p>` : '<p class="text-sm">Valor da proposta do Governo.</p>'}
             <p class="text-sm mt-2" style="max-width:70ch"><b>Próximo passo:</b> ${esc(proximo)}</p></div>
         <nav class="indice-ciclo" style="--colunas:${indice.length}" aria-label="Nesta página">${indice.map(([id, nome]) => `<button type="button" data-ir="${id}">${esc(nome)}</button>`).join('')}<button type="button" data-abrir-tudo aria-pressed="false">Abrir tudo</button></nav>
-        ${secao('secBolso', 'Impacto direto no seu bolso', `<div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>`)}
+        ${secao('secBolso', 'Impacto direto no seu bolso', `<div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>`,
+            va && !loa.historico_alteracoes.some((h) => h.impacto) ? 'Proposta original' : '')}
         ${secao('secVai', 'Para onde vai o dinheiro', `${bolo}${aviso}${dobra('O que entra nesse total', '', `<p class="text-sm" style="max-width:70ch">${esc(explicaTotal(pr, loa))}</p>`)}`)}
         ${mudou ? secao('secMudou', so ? 'O que o Congresso mudou' : 'A votação no Congresso', mudou + links) : links}
         ${so ? '' : '<p class="text-[11px] text-slate-400 mt-2">São os números da proposta do Governo: o Congresso pode alterá-la antes de aprovar.</p>'}`;
@@ -1093,12 +1111,6 @@ function ligarIndice(raiz) {
         alvo.scrollIntoView();
         alvo.querySelector('h3').focus({ preventScroll: true });
     }));
-    raiz.querySelectorAll('[data-topo]').forEach((b) => b.addEventListener('click', () => {
-        const alvo = raiz.querySelector('.resposta') || raiz;
-        alvo.scrollIntoView({ block: 'center' });
-        const primeiro = raiz.querySelector('.indice-ciclo button');
-        if (primeiro) primeiro.focus({ preventScroll: true });
-    }));
     const tudo = raiz.querySelector('[data-abrir-tudo]');
     if (tudo) tudo.addEventListener('click', () => {
         const abrir = tudo.getAttribute('aria-pressed') !== 'true';
@@ -1109,6 +1121,7 @@ function ligarIndice(raiz) {
 }
 /* na aba do ciclo da União a resposta já vem no topo: o quadro "hoje" seria repetição */
 function ajustarHoje() {
+    $('segEsfera').hidden = $('aba-votacao').hidden;
     $('hoje').style.display = E.esfera === 'uniao' && !$('aba-votacao').hidden ? 'none' : '';
 }
 
