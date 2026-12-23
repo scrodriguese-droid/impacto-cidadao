@@ -115,6 +115,7 @@
         .dado dd { margin-top: .2rem; font-size: .8rem; line-height: 1.45; overflow-wrap: anywhere; }
         .dado dd.dado-num { font-family: var(--fonte-titulo); font-size: 1.3rem; line-height: 1.1; }
         .dado-lista { margin: 0 0 0 1.1rem; padding: 0; list-style: decimal; display: grid; gap: .25rem; }
+        .bolso-antes { margin-top: .6rem; padding-top: .45rem; border-top: 1px solid var(--line); font-size: .76rem; line-height: 1.4; }
         .dado-nota { margin-top: .8rem; font-size: .74rem; line-height: 1.45; color: var(--muted); }
         /* o filme da votação: placar e linha do tempo */
         .filme-h { font: 800 .74rem/1.35 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; }
@@ -941,30 +942,37 @@ function impactoBase(x) {
         merenda_bi: mer ? mer.valor : null,
     };
 }
-function cardsBolso(x, h, ate) {
+function cardsBolso(x, h, ate, ant) {
     let v = impactoBase(x), de = null;
     (h || []).slice(0, ate + 1).forEach((item) => { if (item.impacto) { v = { ...v, ...item.impacto }; de = item; } });
     const smAntes = x.salario_minimo_ano_anterior;
     const reaisBi = (n) => `R$ ${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} bi`;
     const cartoes = [];
     if (v.salario_minimo != null) cartoes.push({ ic: 'fa-wallet', nome: 'Salário mínimo', valor: brl(v.salario_minimo), cmp: smAntes ? `Hoje: ${brl(smAntes)} (${((v.salario_minimo / smAntes - 1) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% a mais)` : '' });
-    if (v.saude_bi != null) cartoes.push({ ic: 'fa-heart-pulse', nome: 'Saúde', valor: reaisBi(v.saude_bi), cmp: 'Postos de saúde, hospitais e investimentos do Novo PAC' });
-    if (v.educacao_basica_bi != null) cartoes.push({ ic: 'fa-graduation-cap', nome: 'Educação básica', valor: reaisBi(v.educacao_basica_bi), cmp: 'Escolas e creches do país' });
-    if (v.merenda_bi != null) cartoes.push({ ic: 'fa-utensils', nome: 'Merenda escolar', valor: reaisBi(v.merenda_bi), cmp: 'Alimentação nas escolas públicas' });
+    if (v.saude_bi != null) cartoes.push({ ic: 'fa-heart-pulse', nome: 'Saúde', chave: 'saude_bi', valor: reaisBi(v.saude_bi), cmp: 'Postos de saúde, hospitais e investimentos do Novo PAC' });
+    if (v.educacao_basica_bi != null) cartoes.push({ ic: 'fa-graduation-cap', nome: 'Educação básica', chave: 'educacao_basica_bi', valor: reaisBi(v.educacao_basica_bi), cmp: 'Escolas e creches do país' });
+    if (v.merenda_bi != null) cartoes.push({ ic: 'fa-utensils', nome: 'Merenda escolar', chave: 'merenda_bi', valor: reaisBi(v.merenda_bi), cmp: 'Alimentação nas escolas públicas' });
     const sel = h && h[ate];
     const nota = de ? `Valores na posição de: ${de.documento}.`
         : sel && ate > 0 ? `Ainda não há valores novos lançados para "${sel.documento}". Os cards mostram a proposta original do Governo.`
         : 'Valores da proposta original do Governo; os do texto aprovado ainda não foram lançados aqui.';
+    // ciclo anterior: só compara proposta com proposta (se já há valores aprovados nos cartões, a linha some)
+    const antes = (chave) => {
+        if (!ant || de || !chave || ant[chave] == null) return '';
+        const dif = (v[chave] / ant[chave] - 1) * 100;
+        return `<p class="bolso-antes">Ciclo anterior (${ant.ano}): <b>R$ ${ant[chave].toLocaleString('pt-BR', { maximumFractionDigits: 2 })} bi</b> (${dif > 0 ? '+' : ''}${dif.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)</p>`;
+    };
+    const fonteAnt = ant && !de && cartoes.some((c) => c.chave) ? ` Ciclo anterior: proposta do Governo para ${ant.ano}, em valores sem correção pela inflação (${linkExt(ant.url, ant.documento)}).` : '';
     return `${cartoes.length ? `<div class="bolso">${cartoes.map((c) => `<div class="bolso-card"><p class="bolso-nome"><i class="fa-solid ${c.ic}" aria-hidden="true"></i>${esc(c.nome)}</p>
-        <p class="bolso-valor">${esc(c.valor)}</p><p class="bolso-nota">${esc(c.cmp)}</p></div>`).join('')}</div>` : ''}
-        <p class="dado-nota">${esc(nota)}</p>`;
+        <p class="bolso-valor">${esc(c.valor)}</p><p class="bolso-nota">${esc(c.cmp)}</p>${antes(c.chave)}</div>`).join('')}</div>` : ''}
+        <p class="dado-nota">${esc(nota)}${fonteAnt}</p>`;
 }
 function ligarFilme(r, loa) {
     const alvo = $('bolsoCards');
     if (!alvo || !loa) return;
     const h = loa.historico_alteracoes;
     const marcar = (i) => {
-        alvo.innerHTML = cardsBolso(r.proposta.resumo, h, i);
+        alvo.innerHTML = cardsBolso(r.proposta.resumo, h, i, loa.ciclo_anterior);
         document.querySelectorAll('.filme-etapa').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
         document.querySelectorAll('.filme-lista li').forEach((li) => li.classList.toggle('sel', Number(li.dataset.linha) === i));
     };
@@ -1017,7 +1025,7 @@ function cartaoProposta(r, loa) {
             <p class="resposta-num">${esc(reaisCurto(total))}</p>${va ? `<p>${seloVariacao(loa)}</p>` : '<p class="text-sm">Valor da proposta do Governo.</p>'}
             <p class="text-sm mt-2" style="max-width:70ch"><b>Próximo passo:</b> ${esc(proximo)}</p></div>
         <nav class="indice-ciclo" aria-label="Nesta página"><span class="indice-rotulo">Nesta página</span>${indice.map(([id, nome]) => `<button type="button" data-ir="${id}">${esc(nome)}</button>`).join('')}<button type="button" data-abrir-tudo aria-pressed="false">Abrir tudo</button></nav>
-        ${secao('secBolso', 'Impacto direto no seu bolso', `<div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0)}</div>`,
+        ${secao('secBolso', 'Impacto direto no seu bolso', `<div id="bolsoCards" aria-live="polite">${cardsBolso(x, loa && loa.historico_alteracoes, 0, loa && loa.ciclo_anterior)}</div>`,
             va && !loa.historico_alteracoes.some((h) => h.impacto) ? 'Proposta original' : '')}
         ${secao('secVai', 'Para onde vai o dinheiro', `${bolo}${aviso}${dobra('O que entra nesse total', '', `<p class="text-sm" style="max-width:70ch">${esc(explicaTotal(pr, loa))}</p>`)}`)}
         ${mudou ? secao('secMudou', so ? 'O que o Congresso mudou' : 'A votação no Congresso', mudou + links) : links}

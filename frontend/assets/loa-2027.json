@@ -389,6 +389,15 @@
         }
       }
     ],
+    "ciclo_anterior": {
+      "_nota": "Proposta de 2026 (PLOA), mesma medida dos cartões de 2027. Saúde = custeio da Atenção Primária (43,8) + custeio de média e alta complexidade e hospitalar (84,7) + Novo PAC (9,5); páginas 57 a 59. Educação básica p. 59; PNAE p. 60.",
+      "ano": 2026,
+      "saude_bi": 138.0,
+      "educacao_basica_bi": 87.38,
+      "merenda_bi": 5.46,
+      "documento": "Mensagem Presidencial do PLOA 2026",
+      "url": "https://www.gov.br/planejamento/pt-br/assuntos/noticias/2025/setembro/com-previsao-de-superavit-nas-contas-publicas-governo-federal-envia-projeto-de-orcamento-de-2026-ao-congresso/mensagem-presidencial-ploa-2026-v-2.pdf/@@display-file/file"
+    },
     "fonte_proposta": {
       "data": "Posição: proposta enviada em 31/08/2026.",
       "links": [
