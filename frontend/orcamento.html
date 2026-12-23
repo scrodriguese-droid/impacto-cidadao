@@ -55,7 +55,7 @@
         .ciclo-anat ul { list-style: none; padding: 0; margin-top: .4rem; display: grid; gap: .4rem; }
         .ciclo-anat li { padding-left: .6rem; border-left: 4px solid var(--vermelho); }
         .ciclo-cab { display: block !important; margin: 0; min-height: 1.6rem; }
-        .ciclo-estado { display: flex; align-items: center; gap: .5rem; margin: 0; font: 800 .72rem/1.2 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; padding: .45rem .6rem; border: 2px solid var(--line); }
+        .ciclo-estado { display: flex; align-items: center; gap: .5rem; margin: 0; font: 800 .72rem/1.2 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; padding: .45rem .6rem; background: color-mix(in srgb, var(--fg) 6%, transparent); }
         .ciclo-dot { flex: none; display: inline-block; width: .65rem !important; height: .65rem !important; border-radius: 0; background: #64748b; }
         .ciclo-dot--em_execucao { background: #059669; }
         .ciclo-dot--aprovada { background: #2563eb; }
@@ -92,15 +92,22 @@
         .meta-nota { margin-top: .7rem; font-size: .76rem; line-height: 1.5; color: var(--muted); max-width: 80ch; }
         /* cartões do ciclo: stepper, próximo passo e alternador dados / a lei */
         .ciclo-passos { display: flex; list-style: none; padding: 0; margin: 0; }
-        .ciclo-passos li { position: relative; flex: 1; display: flex; justify-content: center; }
+        .ciclo-passos li { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+        .ciclo-passos small { margin-top: .4rem; padding: 0 .1rem; font-size: .62rem; line-height: 1.25; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
+        .ciclo-passos .atual small { color: var(--fg); font-weight: 800; }
         .ciclo-passos li + li::before { content: ""; position: absolute; top: calc(.5rem - 1px); right: calc(50% + .5rem); width: calc(100% - 1rem); border-top: 2px solid var(--line); }
         .ciclo-passos i { width: 1rem; height: 1rem; border: 2px solid var(--fg); }
         .ciclo-passos .feito i { background: var(--fg); }
-        .ciclo-passos .atual i { background: var(--vermelho); border-color: var(--vermelho); }
+        /* a etapa atual usa a mesma cor do selo de situação, com um anel em volta */
+        .ciclo-passos .atual i { background: var(--cor-estado, var(--fg)); border-color: var(--cor-estado, var(--fg)); outline: 2px solid var(--cor-estado, var(--fg)); outline-offset: 2px; }
+        .ciclo-no--em_execucao { --cor-estado: #059669; }
+        .ciclo-no--aprovada { --cor-estado: #2563eb; }
+        .ciclo-no--em_tramitacao { --cor-estado: #d97706; }
         .ciclo-passo-nome { margin-top: .45rem; font-size: .8rem; font-weight: 700; line-height: 1.35; }
         .ciclo-prox { margin-top: .55rem; font-size: .8rem; line-height: 1.45; }
         .ciclo-prox b { display: block; font: 800 .62rem/1.3 var(--fonte-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
-        .ciclo-corpo { min-width: 0; border-top: 1px solid var(--line); padding-top: .6rem; }
+        .ciclo-corpo { min-width: 0; border-top: 1px solid var(--line); }
+        .ciclo-corpo > .regra-dobra { margin-top: 0; }
         .ciclo-corpo .ciclo-anat { border-top: 0; padding-top: 0; }
         .filme-etapa:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
         .dado + .dado { margin-top: .8rem; }
@@ -728,7 +735,7 @@ function passosDe(n, loa) {
 }
 function stepper(p) {
     if (!p) return '<div></div>';
-    return `<div><ol class="ciclo-passos" aria-hidden="true">${p.etapas.map((e, i) => `<li class="${i < p.atual ? 'feito' : i === p.atual ? 'atual' : ''}" title="${esc(e)}"><i></i></li>`).join('')}</ol>
+    return `<div><ol class="ciclo-passos" aria-label="Etapas">${p.etapas.map((e, i) => `<li class="${i < p.atual ? 'feito' : i === p.atual ? 'atual' : ''}"${i === p.atual ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><small>${esc(e)}</small></li>`).join('')}</ol>
         <p class="ciclo-passo-nome">Etapa ${p.atual + 1} de ${p.etapas.length}: ${esc(p.etapas[p.atual])}</p>
         ${p.proximo ? `<p class="ciclo-prox"><b>Próximo passo</b>${esc(p.proximo)}</p>` : ''}</div>`;
 }
@@ -810,7 +817,7 @@ function linhaDoTempo(r, loa) {
         const dados = !uniao ? dadosDoProjeto(n) : n.tipo === 'LOA' ? dadosLoa(r, n, loaDe(loa, n.proposicao)) : `<div data-pontos="${esc(n.tipo)}">${dadosDoProjeto(n)}</div>`;
         // cinco linhas por cartão (nome, estado, etapas, dados ou a lei, fonte): assim as três colunas se alinham
         const est = estadoLoa(n, loa);
-        return `<li class="ciclo-no">
+        return `<li class="ciclo-no ciclo-no--${esc(est.estado)}">
             <p class="ciclo-cab font-bold"><span><i class="fa-solid ${IC_TIPO[n.tipo] || 'fa-file'} mr-1.5 text-slate-400" aria-hidden="true"></i>${esc(n.tipo)} <span class="font-normal text-sm">${esc(n.periodo)}</span></span></p>
             <p class="ciclo-estado"><span class="ciclo-dot ciclo-dot--${esc(est.estado)}" aria-hidden="true"></span>${esc(est.rotulo)}</p>
             ${stepper(uniao ? passosDe(n, loa) : null)}
