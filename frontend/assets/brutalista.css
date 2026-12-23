@@ -777,6 +777,21 @@ body.postit-escolhendo, body.postit-escolhendo * { cursor: crosshair !important;
     nav[aria-label="Telas desta área"] > div:first-child > a { flex: 1 1 auto; text-align: center; }
 }
 
+/* abas da área compactas: ocupam pouco da primeira tela */
+nav[aria-label="Telas desta área"] { margin-bottom: .75rem !important; }
+nav[aria-label="Telas desta área"] > div:first-child > a { padding: .45rem .5rem !important; min-height: 2.25rem; display: flex; align-items: center; justify-content: center; font-size: .68rem !important; line-height: 1.25 !important; letter-spacing: .05em !important; }
+/* cinco abas em telas estreitas: três em cima e duas embaixo */
+@media (max-width: 900px) {
+    nav[aria-label="Telas desta área"] > div:first-child:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    nav[aria-label="Telas desta área"] > div:first-child:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+    nav[aria-label="Telas desta área"] > div:first-child:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; border-bottom: 0 !important; }
+    nav[aria-label="Telas desta área"] > div:first-child:has(> :nth-child(5):last-child) > :nth-child(-n+3) { border-bottom: 1px solid var(--line) !important; }
+    nav[aria-label="Telas desta área"] > div:first-child:has(> :nth-child(5):last-child) > :nth-child(2) { border-right: 1px solid var(--line) !important; }
+    nav[aria-label="Telas desta área"] > div:first-child:has(> :nth-child(5):last-child) > :nth-child(3),
+    nav[aria-label="Telas desta área"] > div:first-child:has(> :nth-child(5):last-child) > :nth-child(4) { border-right-width: 0 !important; }
+    nav[aria-label="Telas desta área"] > div:first-child:has(> :nth-child(5):last-child) > :nth-child(4) { border-right: 1px solid var(--line) !important; }
+}
+
 /* ---------- Ministérios e verbas ---------- */
 .min-lista { border-top: 3px solid var(--line); }
 .min { border-bottom: 1px solid var(--line); }
