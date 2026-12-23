@@ -93,6 +93,22 @@ def _apelidos() -> dict:
         return {}
 
 
+ARQ_TEMAS = RAIZ / "dados" / "votacoes" / "temas.json"
+
+
+def _temas() -> dict:
+    """Tema e frase em linguagem simples de cada proposição (editorial, escrito a partir da ementa oficial)."""
+    try:
+        return json.loads(ARQ_TEMAS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _governo_venceu(orientacao: str, aprovada: bool) -> bool:
+    """Venceu quando o resultado daquela votação foi o que o Governo orientou (vale para o texto votado, não para o projeto todo)."""
+    return (orientacao == "Sim") == aprovada
+
+
 def _ativo(dep: dict, ate_data: str) -> bool:
     limite = (date.fromisoformat(ate_data) - timedelta(days=DIAS_ATIVO)).isoformat()
     return dep["ultimo_voto"] >= limite
@@ -154,7 +170,7 @@ def resumo(desde: int | None = None, ate: int | None = None) -> dict:
             "Taxa de governismo: votos iguais à orientação do Governo ÷ votações nominais do Plenário em que o Governo orientou “Sim” ou “Não” e o deputado estava no exercício. Votar o contrário, abster-se, obstruir ou faltar contam contra.",
             "“No exercício” vai do primeiro ao último voto do deputado na legislatura: suplentes não são cobrados pelo que veio antes de assumir. Licenças no meio do caminho não são separáveis nesses dados e entram como falta.",
             "Fidelidade ao partido: % dos votos “Sim” e “Não” do deputado iguais ao da maioria do próprio partido na mesma votação (partido com ao menos 3 votantes e sem empate). Usamos a maioria porque a Câmara publica a orientação por bloco ou federação, não por partido.",
-            "Coesão do partido: em cada votação, |sim − não| ÷ (sim + não) entre os votos do partido; 100% = todos votaram igual. É a média das votações.",
+            "Coesão do partido: em cada votação, a diferença entre os votos “Sim” e “Não” do partido dividida pela soma dos dois; 100% = todos votaram igual. O número é a média das votações.",
             "Presença: votações nominais do Plenário em que o deputado registrou voto (qualquer um) ÷ votações nominais no período dele. Os arquivos não distinguem falta justificada de não justificada.",
             f"Faixas só descrevem o número: {LIMIAR_ALTO}% ou mais = apoia com frequência; de {LIMIAR_BAIXO}% a {LIMIAR_ALTO - 0.1:.1f}% = apoio parcial; abaixo de {LIMIAR_BAIXO}% = raramente apoia. Não dizem se votar com ou contra o Governo é bom ou ruim.",
             f"Partidos com menos de {MIN_DEPUTADOS_PARTIDO} deputados no período não aparecem, por falta de base para o percentual. Deputados que trocaram de partido contam no partido atual.",
@@ -195,17 +211,20 @@ def deputado(dep_id: int, desde: int | None = None, ate: int | None = None) -> d
 def pautas() -> dict:
     """As votações recentes de projetos relevantes (com apelido quando há), e como cada partido votou."""
     d = _dados()
-    itens, ap = [], _apelidos()
+    itens, ap, temas = [], _apelidos(), _temas()
     for p in d["pautas"]:
         partidos = [{"sigla": s, "sim": v[0], "nao": v[1], "pct_sim": _pct(v[0], v[0] + v[1])}
                     for s, v in p["partidos"].items() if v[0] + v[1] >= 3]
         partidos.sort(key=lambda x: (-(x["pct_sim"] or 0), x["sigla"]))
         itens.append({**{k: p[k] for k in ("id", "data", "proposicao", "ementa", "descricao",
-                                          "orientacao_governo", "aprovada", "sim", "nao")}, "apelido": ap.get(p["proposicao"]) or p["apelido"], "partidos": partidos})
+                                          "orientacao_governo", "aprovada", "sim", "nao")}, "apelido": ap.get(p["proposicao"]) or p["apelido"], "partidos": partidos,
+                      "tema": temas.get(p["proposicao"], {}).get("tema"), "resumo": temas.get(p["proposicao"], {}).get("resumo"),
+                      "governo_venceu": _governo_venceu(p["orientacao_governo"], p["aprovada"])})
     return {"ate_data": d["ate_data"], "pautas": itens,
-            "nota": "Votações nominais do Plenário em que o Governo orientou “Sim” ou “Não”, de PEC, PLP, PL, MPV e PDL; "
-                    "requerimentos ficam de fora. Para cada projeto aparece a votação mais recente. Apelidos vêm de dados/votacoes/apelidos.json "
-                    "(o nome oficial é sempre o da proposição)."}
+            "nota": "Entram votações nominais do Plenário em que o Governo orientou “Sim” ou “Não”, de PEC, PLP, PL, MPV e PDL; "
+                    "requerimentos ficam de fora. Para cada projeto aparece a votação mais recente, que pode ser só de uma parte "
+                    "(uma emenda ou um texto substitutivo): “venceu” e “perdeu” se referem a ela. Os nomes populares e os resumos "
+                    "são nossos, escritos a partir da ementa; o nome oficial é sempre o da proposição."}
 
 
 # --------------------------------------------------------------------------- #

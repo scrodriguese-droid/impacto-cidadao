@@ -104,6 +104,11 @@ def test_apelidos_sao_lidos_na_hora(tmp_path, monkeypatch):
     assert governismo._apelidos() == {}
 
 
+def test_governo_venceu_quando_o_resultado_segue_a_orientacao():
+    assert governismo._governo_venceu("Sim", True) and governismo._governo_venceu("Não", False)
+    assert not governismo._governo_venceu("Não", True) and not governismo._governo_venceu("Sim", False)
+
+
 def test_pessoa_monta_foto_e_perfil_por_casa():
     dep = governismo._pessoa({"nomeParlamentar": "A", "codigoDeputado": 10, "codigoParlamentar": 99, "siglaPartidoFiliacao": "PT", "uf": "SP"})
     sen = governismo._pessoa({"nomeParlamentar": "B", "codigoParlamentar": 99})

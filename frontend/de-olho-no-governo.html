@@ -109,25 +109,36 @@
         .sw { display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; }
         .termo-nota { margin-top: 1.2rem; padding-top: .8rem; border-top: 1px solid var(--papel-2); font-size: .76rem; color: var(--muted); }
 
-        /* Como votaram: cartão sem caixa, número da proposição em destaque, barras neutras por partido */
-        main details.voto-card.voto-card { border: 0 !important; border-top: 2px solid var(--line) !important; padding: 1rem 0 1.1rem; }
-        main details.voto-card.voto-card > summary { display: block; position: relative; padding: 0 1.8rem 0 0; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .86rem; text-decoration: none; cursor: pointer; }
-        main details.voto-card > summary::before { content: none !important; }
-        main details.voto-card > summary::after { content: "+"; position: absolute; right: 0; top: 0; font-weight: 800; font-size: 1.2rem; line-height: 1; }
-        main details.voto-card[open] > summary::after { content: "\2212"; }
-        .vc-topo { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; }
-        .vc-data { font-size: .76rem; color: var(--muted); }
-        .vc-tit { display: block; margin-top: .25rem; font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
-        .vc-ementa { display: block; margin-top: .25rem; font-size: .84rem; line-height: 1.45; color: var(--muted); }
-        .vc-ementa--so { font-size: .92rem; color: var(--fg); }
-        .vc-meta { display: block; margin-top: .5rem; font-size: .78rem; color: var(--muted); }
-        .vc-meta b { color: var(--fg); }
-        .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem 1.4rem; margin-top: .8rem; }
-        .pv-p p { display: flex; justify-content: space-between; gap: .5rem; font-size: .78rem; }
-        .pv-p p b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pv-p p span { color: var(--muted); font-variant-numeric: tabular-nums; }
-        .pv-barra { height: 6px; margin-top: .2rem; background: var(--papel-2); }
-        .pv-barra i { display: block; height: 100%; background: color-mix(in srgb, var(--fg) 72%, transparent); }
+        /* Como votaram: o que é → o Governo venceu ou perdeu → como os partidos se dividiram */
+        main details.vp.vp { border: 0 !important; border-top: 2px solid var(--line) !important; padding: 1rem 0 1.1rem; }
+        main details.vp.vp > summary { display: block; position: relative; padding: 0 1.8rem 0 0; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .86rem; text-decoration: none; cursor: pointer; }
+        main details.vp > summary::before { content: none !important; }
+        main details.vp > summary::after { content: "+"; position: absolute; right: 0; top: 0; font-weight: 800; font-size: 1.2rem; line-height: 1; }
+        main details.vp[open] > summary::after { content: "\2212"; }
+        .vp-topo { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+        .vp-data { font-size: .76rem; color: var(--muted); }
+        .vp-perdeu { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+        .vp-tit { display: block; margin-top: .4rem; font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
+        .vp-resumo { display: block; margin-top: .2rem; font-size: .86rem; line-height: 1.45; color: var(--muted); }
+        .vp-placar { display: flex; justify-content: space-between; gap: .8rem; margin-top: .6rem; font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .vp-placar span:last-child { color: var(--muted); }
+        .vp-bar { display: flex; height: 10px; margin-top: .25rem; background: color-mix(in srgb, var(--fg) 22%, transparent); }
+        .vp-bar i { display: block; height: 100%; background: color-mix(in srgb, var(--fg) 78%, transparent); border-right: 2px solid var(--papel); }
+        .vp-votado { margin-top: 1rem; font-size: .8rem; line-height: 1.45; color: var(--muted); }
+        .vp-votado b { color: var(--fg); }
+        .vp-cols { display: grid; gap: .4rem 2.5rem; grid-template-columns: minmax(0, 1fr); margin-top: .9rem; }
+        @media (min-width: 720px) { .vp-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .vp-col h4 { font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding-bottom: .35rem; border-bottom: 1px solid var(--line); }
+        .vp-col h4 span { display: block; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
+        .vp-p { display: grid; grid-template-columns: 7.5rem 2.8rem minmax(0, 1fr); gap: .5rem; align-items: center; margin-top: .45rem; font-size: .78rem; }
+        .vp-p b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .vp-p span { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .vp-p div { height: 8px; background: var(--papel-2); }
+        .vp-p i { display: block; height: 100%; background: color-mix(in srgb, var(--fg) 78%, transparent); }
+        .vp-consenso { margin-top: .9rem; font-size: .86rem; }
+        .vp-filtros { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+        main button.vp-f { padding: .35rem .7rem; margin: 0; font-size: .72rem; }
+        main button.vp-f[aria-pressed="true"] { background: var(--fg) !important; color: var(--papel) !important; }
         /* Seu deputado e alianças */
         @media (min-width: 720px) { .termo-grid--iguais { grid-template-columns: repeat(3, 1fr); } }
         .termo-num--vermelho { color: var(--vermelho); }
@@ -277,15 +288,16 @@
     <div id="p-pautas" role="tabpanel" aria-labelledby="t-pautas" class="space-y-10" hidden>
     <section aria-labelledby="h-pautas">
         <h2 id="h-pautas" class="text-xl font-bold"><i class="fa-solid fa-fire mr-2 text-slate-400" aria-hidden="true"></i>Pautas quentes: como cada partido votou</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Votações recentes de projetos de peso em que o Governo orientou “Sim” ou “Não”. Em cada uma, a barra mostra a parcela dos votos “Sim” e “Não” de cada partido.</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Votações recentes de projetos de peso em que o Governo orientou “Sim” ou “Não”. Abra uma votação para ver como os partidos se dividiram.</p>
+        <div id="pautasFiltros" class="vp-filtros" role="group" aria-label="Filtrar votações"></div>
         <div id="pautas" class="mt-4 space-y-4" role="status"><p class="text-sm text-slate-500">Carregando votações…</p></div>
     </section>
     </div>
 
-    <section id="sec-notas" aria-labelledby="h-notas" class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5">
-        <h2 id="h-notas" class="font-bold">Como ler estes números</h2>
-        <ul id="notas" class="mt-2 text-sm text-slate-600 dark:text-slate-400 list-disc pl-5 space-y-1.5"></ul>
-    </section>
+    <details id="sec-notas">
+        <summary class="cursor-pointer font-semibold">Como ler estes números (metodologia e regras de cálculo)</summary>
+        <ul id="notas" class="mt-3 text-sm text-slate-600 dark:text-slate-400 list-disc pl-5 space-y-1.5"></ul>
+    </details>
 </main>
 
 <aside id="gaveta" class="gaveta" aria-hidden="true" aria-label="Detalhes do projeto" tabindex="-1" style="width:min(30rem,94vw)"></aside>
@@ -328,13 +340,22 @@ function selecionarAba(id, { foco = false, url = true, rolar = false } = {}) {
         $('p-' + t).hidden = !on;
         if (on && foco) b.focus();
     });
-    $('sec-notas').hidden = !['termometro', 'pautas', 'deputado'].includes(id);   // as notas explicam governismo, fidelidade e presença: só cabem nas abas de votação
+    $('sec-notas').hidden = !['termometro', 'pautas', 'deputado'].includes(id);   // as notas só cabem nas abas de votação
+    renderNotas();
     if (url) { try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (e) { /* sem histórico: segue sem */ } }
     if (rolar) $('t-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 const corta = (t, n) => { t = String(t || '').trim(); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; };
 
-let RES = null, PAUTAS = null;
+let RES = null, PAUTAS = null, FILTRO = 'todas';
+
+// A gaveta de metodologia mostra só as regras da aba aberta: a lista de votações não usa governismo, fidelidade nem presença.
+function renderNotas() {
+    const lista = $('p-pautas').hidden ? RES && RES.notas : PAUTAS && [PAUTAS.nota];
+    const fonte = RES && RES.fonte;
+    $('notas').innerHTML = (lista || []).map((n) => `<li>${esc(n)}</li>`).join('') +
+        (fonte ? `<li>Fonte: <a class="underline" target="_blank" rel="noopener" href="${esc(urlSegura(fonte.url))}">${esc(fonte.nome)}</a>.</li>` : '');
+}
 
 // ---------------------------------------------------------------- agenda
 // Tradução das etiquetas do regimento para o dia a dia (o texto oficial continua à vista).
@@ -530,8 +551,7 @@ async function carregarResumo(desde, ate) {
             <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Partidos agrupados pela fatia dos votos que seguiu a orientação do Governo. A faixa descreve o número, não julga o partido. Clique na sigla para ver os deputados.</p>
             ${tabelaPartidos()}`;
         $('consulta').textContent = `Votações até ${fmtData(RES.ate_data)} · dados coletados em ${fmtDataHora(RES.gerado_em)}.`;
-        $('notas').innerHTML = RES.notas.map((n) => `<li>${esc(n)}</li>`).join('') +
-            `<li>Fonte: <a class="underline" target="_blank" rel="noopener" href="${esc(urlSegura(RES.fonte.url))}">${esc(RES.fonte.nome)}</a>.</li>`;
+        renderNotas();
         const troca = () => carregarResumo(Number($('grDe').value), Number($('grAte').value));
         $('grDe').addEventListener('change', troca); $('grAte').addEventListener('change', troca);
         buscar();
@@ -609,29 +629,69 @@ document.addEventListener('click', (ev) => {
 });
 
 // ---------------------------------------------------------------- pautas quentes
-function cartaoPauta(p, aberta) {
-    // partidos do mais ao menos "Sim"; barra cheia = todos os votos "Sim", vazio = "Não"
-    const ord = [...p.partidos].sort((a, b) => b.pct_sim - a.pct_sim);
-    const chips = ord.map((x) => `<div class="pv-p"><p><b>${esc(x.sigla)}</b><span>${pc(x.pct_sim)}</span></p>
-        <div class="pv-barra" role="img" aria-label="${esc(x.sigla)}: ${num(x.sim)} sim, ${num(x.nao)} não"><i style="width:${x.pct_sim}%"></i></div></div>`).join('');
-    return `<details class="voto-card" ${aberta ? 'open' : ''}>
-        <summary>
-            <span class="vc-topo"><span class="pi-num">${esc(p.proposicao)}</span><span class="vc-data">${esc(fmtData(p.data))}</span>${etiq(p.aprovada ? 'Aprovada' : 'Rejeitada', 'Resultado da votação no Plenário da Câmara')}</span>
-            ${p.apelido ? `<span class="vc-tit">${esc(p.apelido)}</span>` : ''}
-            <span class="vc-ementa${p.apelido ? '' : ' vc-ementa--so'}">${esc(corta(p.ementa || p.descricao, 230))}</span>
-            <span class="vc-meta">Governo orientou <b>${esc(p.orientacao_governo)}</b> · ${num(p.sim)} sim × ${num(p.nao)} não</span></summary>
-        <p class="termo-rot" style="margin-top:1rem">Parcela de votos “Sim” em cada partido</p>
-        <div class="pv-grid">${chips}</div>
-        <p class="mt-4 text-sm">${botaoProjeto(p.proposicao, '<i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>Entender este projeto')}</p></details>`;
+const FILTROS = [['todas', 'Todas', () => true], ['venceu', 'Governo venceu', (p) => p.governo_venceu], ['perdeu', 'Governo perdeu', (p) => !p.governo_venceu],
+    ['economia', 'Economia', (p) => p.tema === 'Economia'], ['direitos', 'Direitos', (p) => p.tema === 'Direitos']];
+
+// Uma linha por partido; o percentual e a barra são do lado em que a maioria dele votou.
+function linhaPartido(x, lado) {
+    const v = lado === 'nao' ? 100 - x.pct_sim : x.pct_sim;
+    return `<div class="vp-p"><b title="${esc(x.sigla)}">${esc(x.sigla)}</b><span>${pc(v)}</span>
+        <div role="img" aria-label="${esc(x.sigla)}: ${num(x.sim)} sim, ${num(x.nao)} não"><i style="width:${v}%"></i></div></div>`;
 }
+function partidosPauta(p) {
+    const ps = [...p.partidos].sort((a, b) => (b.sim + b.nao) - (a.sim + a.nao));   // maiores bancadas primeiro
+    const grupos = { sim: ps.filter((x) => x.pct_sim > 50), nao: ps.filter((x) => x.pct_sim < 50), meio: ps.filter((x) => x.pct_sim === 50) };
+    const meio = grupos.meio.length ? `<p class="vp-consenso">Divididos ao meio: ${grupos.meio.map((x) => esc(x.sigla)).join(', ')}.</p>` : '';
+    if (!grupos.meio.length && (!grupos.sim.length || !grupos.nao.length)) {
+        const lado = grupos.sim.length ? 'sim' : 'nao';
+        return `<p class="vp-consenso"><b>Consenso:</b> os ${num(ps.length)} partidos votaram majoritariamente “${lado === 'sim' ? 'Sim' : 'Não'}”.</p>
+            <details class="mais"><summary>Ver o percentual de cada partido</summary><div class="vp-cols">${[ps.slice(0, Math.ceil(ps.length / 2)), ps.slice(Math.ceil(ps.length / 2))].map((m) => `<div>${m.map((x) => linhaPartido(x, lado)).join('')}</div>`).join('')}</div></details>`;
+    }
+    const cols = (de, ate) => `<div class="vp-cols">${['sim', 'nao'].map((lado) => {
+        const rel = (p.orientacao_governo === 'Sim') === (lado === 'sim') ? 'com o Governo' : 'contra o Governo';
+        const itens = grupos[lado].slice(de, ate);
+        return `<div class="vp-col">${de ? '' : `<h4>Maioria votou ${lado === 'sim' ? 'Sim' : 'Não'}<span>${rel}</span></h4>`}${itens.map((x) => linhaPartido(x, lado)).join('') || (de ? '' : '<p class="vp-consenso">Nenhum partido.</p>')}</div>`;
+    }).join('')}</div>`;
+    const sobra = grupos.sim.length > 5 || grupos.nao.length > 5;
+    return cols(0, 5) + (sobra ? `<details class="mais"><summary>Ver todos os ${num(ps.length)} partidos</summary>${cols(5)}</details>` : '') + meio;
+}
+function cartaoPauta(p, aberta) {
+    const pctSim = p.sim + p.nao ? 100 * p.sim / (p.sim + p.nao) : 0;
+    return `<details class="vp" ${aberta ? 'open' : ''}>
+        <summary>
+            <span class="vp-topo"><span class="pi-num">${esc(p.proposicao)}</span><span class="vp-data">${esc(fmtData(p.data))}</span>
+                ${etiq(p.aprovada ? 'Aprovada' : 'Rejeitada', 'Resultado desta votação no Plenário da Câmara')}
+                ${etiq('Governo orientou ' + p.orientacao_governo, 'Orientação de voto dada pela liderança do Governo')}
+                ${etiq(p.governo_venceu ? 'Governo venceu' : 'Governo perdeu', 'Refere-se ao texto que foi a voto nesta data, não necessariamente ao projeto inteiro', p.governo_venceu ? '' : 'vp-perdeu')}</span>
+            <span class="vp-tit">${esc(p.apelido || corta(p.ementa || p.descricao, 110))}</span>
+            ${p.resumo ? `<span class="vp-resumo">${esc(p.resumo)}</span>` : ''}
+            <span class="vp-placar"><span>${num(p.sim)} SIM (${pc(pctSim)})</span><span>${num(p.nao)} NÃO (${pc(100 - pctSim)})</span></span>
+            <span class="vp-bar" aria-hidden="true"><i style="width:${pctSim}%"></i></span></summary>
+        <p class="vp-votado"><b>O que foi a voto:</b> ${esc(p.descricao)}</p>
+        ${partidosPauta(p)}
+        <p class="mt-4 text-sm">${botaoProjeto(p.proposicao, 'Entender este projeto <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i>')}</p></details>`;
+}
+
+function renderPautas() {
+    $('pautasFiltros').innerHTML = FILTROS.map(([id, rot, f]) => `<button type="button" class="vp-f" data-filtro="${id}" aria-pressed="${id === FILTRO}">${rot} (${PAUTAS.pautas.filter(f).length})</button>`).join('');
+    const itens = PAUTAS.pautas.filter(FILTROS.find((x) => x[0] === FILTRO)[2]);
+    const primeiras = itens.slice(0, 5), resto = itens.slice(5);
+    $('pautas').innerHTML = (primeiras.map((p, i) => cartaoPauta(p, i === 0)).join('') || '<p class="text-sm text-slate-500">Nenhuma votação recente neste filtro.</p>') +
+        (resto.length ? `<details class="mais"><summary>Mostrar mais ${resto.length} ${resto.length === 1 ? 'votação' : 'votações'}</summary><div class="mt-3 space-y-4">${resto.map((p) => cartaoPauta(p, false)).join('')}</div></details>` : '');
+}
+$('pautasFiltros').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-filtro]');
+    if (!b) return;
+    FILTRO = b.dataset.filtro;
+    renderPautas();
+    document.querySelector(`[data-filtro="${FILTRO}"]`).focus();
+});
 
 async function carregarPautas() {
     try {
         PAUTAS = await api('/api/governismo/pautas');
-        const primeiras = PAUTAS.pautas.slice(0, 5), resto = PAUTAS.pautas.slice(5);
-        $('pautas').innerHTML = primeiras.map((p, i) => cartaoPauta(p, i === 0)).join('') +
-            (resto.length ? `<details class="mais"><summary>Mostrar mais ${resto.length} votações</summary><div class="mt-3 space-y-4">${resto.map((p) => cartaoPauta(p, false)).join('')}</div></details>` : '') +
-            `<p class="text-xs text-slate-500">${esc(PAUTAS.nota)}</p>`;
+        renderPautas();
+        renderNotas();
     } catch (e) {
         $('pautas').innerHTML = mensagemErro(e);
     }
