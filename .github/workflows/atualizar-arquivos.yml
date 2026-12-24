@@ -1,5 +1,5 @@
 # Atualiza os arquivos de dados que ficam no repositório (e que o servidor publica):
-#   * toda segunda-feira: ministérios e verbas (Portal da Transparência + SIORG) e votações da Câmara;
+#   * toda segunda-feira: ministérios e verbas (Portal da Transparência + SIORG), emendas parlamentares e votações da Câmara;
 #   * todo dia 1º do mês: autoria dos projetos (arquivos grandes da Câmara).
 # Se algo mudou, o robô faz commit na main e o Render publica de novo sozinho.
 # Também roda sob demanda (aba Actions -> Atualizar arquivos de dados -> Run workflow).
@@ -47,6 +47,10 @@ jobs:
       - name: Ministérios e verbas (Portal da Transparência + SIORG)
         run: python backend/coletor_orgaos.py
 
+      - name: Emendas parlamentares por cidade e por deputado (CGU, ~48 MB)
+        if: always()
+        run: python backend/coletor_emendas.py
+
       - name: Votações da Câmara
         if: always()
         run: python backend/coletor_votacoes.py
@@ -63,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados/orcamento dados/votacoes dados/autoria
+          git add dados/orcamento dados/votacoes dados/autoria dados/emendas
           if git diff --cached --quiet; then
             echo "Nada mudou."
           else
