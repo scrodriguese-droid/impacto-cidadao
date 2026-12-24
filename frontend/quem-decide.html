@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quem decide o orçamento — ImpactoCidadão</title>
+    <meta name="description" content="O que significam os códigos RP do orçamento federal e quanto a lei, o Executivo e o Congresso decidem.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/tailwind-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        :focus-visible { outline: 2px solid #A92823; outline-offset: 2px; }
+        .qd-rot { display: block; font: 800 .64rem/1.3 var(--fonte-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+        .qd-grade { display: grid; gap: .8rem; margin-top: 1rem; }
+        @media (min-width: 760px) { .qd-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .qd-cx { border: 2px solid var(--fg); padding: .8rem .95rem; font-size: .84rem; line-height: 1.45; }
+        .qd-num { display: block; margin: .3rem 0 .1rem; font-family: var(--fonte-titulo); font-size: 2.4rem; line-height: 1.05; }
+        .qd-txt { margin-top: .6rem; font-size: .86rem; line-height: 1.55; max-width: 76ch; }
+        .qd-nota { margin-top: .8rem; font-size: .76rem; line-height: 1.5; color: var(--muted); max-width: 80ch; }
+        .qd-valores { display: grid; gap: .5rem; margin-top: .6rem; }
+        @media (min-width: 640px) { .qd-valores { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .qd-valores dd { font: 800 1.1rem/1.3 var(--fonte-texto); }
+        .qd-rola { overflow-x: auto; margin-top: .6rem; }
+        .qd-tab { width: 100%; border-collapse: collapse; font-size: .8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .qd-tab th, .qd-tab td { padding: .45rem .3rem; border-bottom: 1px solid var(--line); text-align: right; }
+        .qd-tab tr > :first-child { text-align: left; }
+        .qd-passos { display: grid; gap: .6rem; margin-top: .8rem; }
+        @media (min-width: 640px) { .qd-passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .qd-passos a { border: 2px solid var(--fg); padding: .8rem .95rem; font-size: .84rem; line-height: 1.45; }
+        .qd-passos b { display: block; font-size: .95rem; }
+    </style>
+    <link rel="stylesheet" href="assets/brutalista.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-full flex flex-col transition-colors duration-200">
+<div id="cabecalho"></div>
+<main id="conteudo" class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-10 flex-grow w-full">
+    <h1>Quem decide o orçamento</h1>
+    <p>Cada gasto da lei do orçamento leva um código, o RP (identificador de resultado primário). Ele diz se o gasto entra na meta das contas e quem escolhe o destino do dinheiro.</p>
+    <p id="qdStatus" class="mt-4 text-sm" role="status">Carregando…</p>
+    <div id="qdPainel"></div>
+</main>
+<div id="rodape"></div>
+
+<script src="assets/comum.js"></script>
+<script>
+renderLayout('quem-decide');
+
+// nome curto e explicação de cada código; o nome oficial vem da própria base do SIOP
+const RP = {
+    '1': ['Obrigatórias', 'Gastos que a Constituição ou uma lei manda pagar, como aposentadorias e salários. Não se escolhe a cada ano.'],
+    '2': ['Escolhas do Executivo', 'Despesas discricionárias: o Governo decide onde aplicar, e pode bloquear para cumprir a regra fiscal.'],
+    '3': ['Novo PAC', 'Também discricionárias, marcadas como parte do programa de obras e investimentos (PAC).'],
+    '6': ['Emendas individuais', 'Cada deputado e senador indica. A execução é obrigatória.'],
+    '7': ['Emendas de bancada estadual', 'Os parlamentares de um estado indicam em conjunto. A execução é obrigatória.'],
+    '8': ['Emendas de comissão', 'Indicadas por comissões da Câmara e do Senado. A execução não é obrigatória.'],
+    '9': ['Emendas de relator', 'Indicadas pelo relator-geral, sem identificar o parlamentar que pediu. Ficaram conhecidas como “orçamento secreto”.'],
+    '0': ['Financeiras (dívida)', 'Juros, pagamento da dívida e outras despesas financeiras. Ficam fora da meta de resultado primário.'],
+};
+const DONOS = [['A lei', ['1'], 'Já está comprometido antes de o ano começar.'],
+    ['O Executivo', ['2', '3'], 'A margem do Presidente e dos ministros para manter serviços e fazer obras.'],
+    ['O Congresso', ['6', '7', '8', '9'], 'Emendas: deputados, senadores, bancadas e comissões indicam o destino.']];
+const bi = (v) => `R$ ${(v / 1e9).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} bi`;
+const num1 = (v) => (v / 1e9).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const pct = (v) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+const link = (url, texto) => `<a class="underline" target="_blank" rel="noopener" href="${esc(urlSegura(url))}">${esc(texto)}</a>`;
+const dobra = (titulo, sub, corpo) => `<details class="sanfona"><summary>${esc(titulo)}<span class="sanfona-sub">${esc(sub)}</span></summary>${corpo}</details>`;
+
+function desenhar(r, loa) {
+    const anos = Object.keys(r.anos).sort().reverse(), ano = anos[0], a = r.anos[ano];
+    const soma = (linhas, codigos, campo = 'lei') => codigos.reduce((s, c) => s + (linhas[c] ? linhas[c][campo] : 0), 0);
+    const primaria = soma(a, Object.keys(a).filter((c) => c !== '0'));
+
+    const caneta = `<h2 class="mt-6 text-xl font-bold">Quem tem a caneta em ${esc(ano)}</h2>
+        <div class="qd-grade">${DONOS.map(([dono, cods, texto]) => `<div class="qd-cx"><span class="qd-rot">${esc(dono)} · RP ${esc(cods.filter((c) => a[c]).join(', '))}</span>
+            <span class="qd-num">${esc(pct(100 * soma(a, cods) / primaria))}</span><b>${esc(bi(soma(a, cods)))}</b><p class="mt-1">${esc(texto)}</p></div>`).join('')}</div>
+        <p class="qd-nota">Parte de ${esc(bi(primaria))} de despesa primária aprovada na lei. A dívida (RP 0, ${esc(bi(a['0'].lei))}) fica fora dessa conta.</p>`;
+
+    const codigos = ['1', '2', '3', '6', '7', '8', '0'].filter((c) => a[c]);
+    const porCodigo = `<h2 class="mt-8 text-xl font-bold">O que cada código quer dizer</h2>` + codigos.map((c) => dobra(`RP ${c} · ${RP[c][0]}`, bi(a[c].lei),
+        `<p class="qd-txt">${esc(RP[c][1])}</p>
+        <dl class="qd-valores"><div><dt class="qd-rot">Aprovado na lei</dt><dd>${esc(bi(a[c].lei))}</dd></div>
+            <div><dt class="qd-rot">Valor atualizado</dt><dd>${esc(bi(a[c].atualizado))}</dd></div>
+            <div><dt class="qd-rot">Pago no ano</dt><dd>${esc(bi(a[c].pago))}</dd></div></dl>
+        <p class="qd-nota">Nome oficial: “${esc(a[c].rotulo)}”.</p>`)).join('');
+
+    const aperto = dobra('Quando o dinheiro aperta, quem é cortado?', 'primeiro a parte discricionária',
+        `<p class="qd-txt">Se a previsão de receita e despesa mostrar que a meta fiscal pode não ser cumprida, o Governo segura gastos. As despesas obrigatórias (RP 1) têm de ser pagas, então o aperto cai sobre as discricionárias.</p>
+        <p class="qd-txt">As emendas individuais e de bancada também podem ser reduzidas, mas <b>no máximo na mesma proporção</b> do corte feito nas demais despesas discricionárias.</p>
+        <p class="qd-nota">${link('https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm#art166', 'Constituição, art. 166, §§ 11, 12 e 18')}.</p>`);
+
+    const comEmendas = anos.slice().reverse();
+    const temRelator = comEmendas.some((x) => r.anos[x]['9']);
+    const historia = dobra('Quanto o Congresso escolheu, ano a ano', `${bi(soma(a, ['6', '7', '8', '9']))} em ${ano}`,
+        `<div class="qd-rola"><table class="qd-tab"><thead><tr><th scope="col">Ano</th><th scope="col">Total</th><th scope="col">Individuais</th><th scope="col">Bancada</th><th scope="col">Comissão</th>${temRelator ? '<th scope="col">Relator</th>' : ''}</tr></thead>
+        <tbody>${comEmendas.map((x) => `<tr><th scope="row">${esc(x)}</th><td><b>${esc(num1(soma(r.anos[x], ['6', '7', '8', '9'])))}</b></td>${['6', '7', '8', ...(temRelator ? ['9'] : [])].map((c) => `<td>${r.anos[x][c] ? esc(num1(r.anos[x][c].lei)) : '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <p class="qd-nota">Em R$ bilhões, aprovados na lei de cada ano, sem correção pela inflação.${temRelator ? ' As emendas de relator (RP 9) foram declaradas inconstitucionais pelo STF em dezembro de 2022.' : ''}</p>`);
+
+    let seguinte = '';
+    const e = loa && loa.LOA_2027 && loa.LOA_2027.emendas;
+    if (e && !r.anos['2027']) {
+        seguinte = dobra('E em 2027?', `${bi(e.total_bi * 1e9)} em emendas`,
+            `<ul class="qd-txt">${e.linhas.map((l) => `<li><b>${esc(l.nome)}:</b> ${esc(bi(l.bi * 1e9))}</li>`).join('')}
+            <li><b>Parcelas adicionais (RP 2 e RP 3):</b> ${esc(bi(e.adicionais_bi * 1e9))}, sem garantia de execução</li></ul>
+            <p class="qd-nota">Números do relatório aprovado na comissão do orçamento; a lei ainda aguarda sanção e a base do SIOP não publicou 2027. Fonte: ${link(e.fonte.url, e.fonte.nome)}.</p>`);
+    }
+
+    $('qdPainel').innerHTML = `${caneta}${porCodigo}<h2 class="mt-8 text-xl font-bold">Entenda a disputa</h2>${aperto}${historia}${seguinte}
+        <h2 class="mt-8 text-xl font-bold">Siga o dinheiro</h2>
+        <div class="qd-passos"><a href="emendas.html"><b>Quanto chegou à sua cidade →</b>Emendas pagas, quem indicou e quem recebeu.</a>
+            <a href="de-olho-no-governo.html#dep"><b>O que o seu deputado indicou →</b>Prometido, pago e para onde foi.</a></div>
+        <p class="qd-nota">Fonte: ${link(r.fonte, r.fonte_nome)}, consulta em ${esc(fmtData(r.consultado_em))}. Orçamentos Fiscal e da Seguridade Social. “Valor atualizado” inclui créditos e cortes feitos no ano. “Pago no ano” não inclui o que ficou para pagar depois.</p>`;
+    $('qdStatus').textContent = '';
+}
+
+(async () => {
+    try {
+        const [r, loa] = await Promise.all([api('/api/orcamento-rp'), fetch('assets/loa-2027.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : null)).catch(() => null)]);
+        desenhar(r, loa);
+    } catch (e) { $('qdStatus').innerHTML = mensagemErro(e); }
+})();
+</script>
+</body>
+</html>

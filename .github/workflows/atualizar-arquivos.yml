@@ -51,6 +51,10 @@ jobs:
         if: always()
         run: python backend/coletor_emendas.py
 
+      - name: Orçamento por identificador de resultado primário (SIOP)
+        if: always()
+        run: python backend/coletor_rp.py
+
       - name: Votações da Câmara
         if: always()
         run: python backend/coletor_votacoes.py

@@ -959,6 +959,15 @@ def emendas_da_cidade(codigo_ibge: Annotated[int, Path(ge=1000000, le=5999999)],
     return {"municipio": {"codigo": codigo_ibge, "nome": m["nome"], "uf": m["uf"]}, **r}
 
 
+@router.get("/orcamento-rp", tags=["orcamento"])
+def orcamento_por_rp() -> dict:
+    """Orçamento federal por Identificador de Resultado Primário (arquivo gerado por backend/coletor_rp.py)."""
+    arq = RAIZ / "dados" / "orcamento" / "rp.json"
+    if not arq.exists():
+        raise HTTPException(status_code=503, detail="Dados por RP ainda não coletados. Rode: python backend/coletor_rp.py")
+    return json.loads(arq.read_text(encoding="utf-8"))
+
+
 @router.get("/executivo/orgaos", tags=["executivo"])
 def executivo_orgaos() -> dict:
     """Orçamento federal por ministério e órgão vinculado (arquivo gerado por backend/coletor_orgaos.py)."""
