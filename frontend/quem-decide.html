@@ -32,6 +32,12 @@
         @media (min-width: 640px) { .qd-passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .qd-passos a { border: 2px solid var(--fg); padding: .8rem .95rem; font-size: .84rem; line-height: 1.45; }
         .qd-passos b { display: block; font-size: .95rem; }
+        .qd-nx { margin-top: 1rem; border: 2px solid var(--fg); border-left-width: 8px; padding: .9rem 1rem; }
+        .qd-nx h3 { margin-top: 1.1rem; padding-bottom: .25rem; border-bottom: 2px solid var(--fg); font: 800 .72rem/1.35 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; }
+        .qd-cods { list-style: none; margin: 0; padding: 0; }
+        .qd-cods li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: .7rem; align-items: start; padding: .55rem 0; border-bottom: 1px solid var(--line); font-size: .86rem; line-height: 1.5; }
+        .qd-cod { display: block; text-align: center; padding: .25rem 0; background: var(--fg); color: var(--papel); font-family: var(--fonte-titulo); font-size: 1.15rem; line-height: 1.2; }
+        .qd-cods .fora .qd-cod { background: transparent; color: var(--fg); border: 2px dashed var(--fg); }
     </style>
     <link rel="stylesheet" href="assets/brutalista.css">
 </head>
@@ -51,10 +57,12 @@ renderLayout('quem-decide');
 
 // nome curto e explicação de cada código; o nome oficial vem da própria base do SIOP
 const RP = {
-    '1': ['Obrigatórias', 'Gastos que a Constituição ou uma lei manda pagar, como aposentadorias e salários. Não se escolhe a cada ano.'],
-    '2': ['Escolhas do Executivo', 'Despesas discricionárias: o Governo decide onde aplicar, e pode bloquear para cumprir a regra fiscal.'],
-    '3': ['Novo PAC', 'Também discricionárias, marcadas como parte do programa de obras e investimentos (PAC).'],
-    '6': ['Emendas individuais', 'Cada deputado e senador indica. A execução é obrigatória.'],
+    '1': ['Obrigatórias', 'O que a Constituição ou uma lei manda pagar, como aposentadorias do INSS, salários, BPC e seguro-desemprego. O Governo não corta por decisão própria.'],
+    '2': ['Escolhas do Executivo', 'Despesas discricionárias: funcionamento dos ministérios, bolsas, equipamentos e obras comuns. É a parte que o Governo pode bloquear para cumprir a regra fiscal.'],
+    '3': ['Novo PAC', 'Também discricionárias: obras e investimentos do Programa de Aceleração do Crescimento, marcados à parte para acompanhamento.'],
+    '4': ['Estatais', 'Orçamento de Investimento das empresas estatais, fora do PAC.'],
+    '5': ['Estatais no Novo PAC', 'Orçamento de Investimento das estatais, na parte que é do PAC.'],
+    '6': ['Emendas individuais', 'Cada deputado e senador indica, inclusive por transferência especial (a “emenda Pix”). A execução é obrigatória.'],
     '7': ['Emendas de bancada estadual', 'Os parlamentares de um estado indicam em conjunto. A execução é obrigatória.'],
     '8': ['Emendas de comissão', 'Indicadas por comissões da Câmara e do Senado. A execução não é obrigatória.'],
     '9': ['Emendas de relator', 'Indicadas pelo relator-geral, sem identificar o parlamentar que pediu. Ficaram conhecidas como “orçamento secreto”.'],
@@ -63,6 +71,17 @@ const RP = {
 const DONOS = [['A lei', ['1'], 'Já está comprometido antes de o ano começar.'],
     ['O Executivo', ['2', '3'], 'A margem do Presidente e dos ministros para manter serviços e fazer obras.'],
     ['O Congresso', ['6', '7', '8', '9'], 'Emendas: deputados, senadores, bancadas e comissões indicam o destino.']];
+// a nota: primeiro se entra na conta, depois quem decide
+const GRUPOS = [['Fora da conta do resultado primário', ['0'], true],
+    ['Dentro da conta · a lei manda', ['1'], false],
+    ['Dentro da conta · o Executivo escolhe', ['2', '3'], false],
+    ['Dentro da conta · o Congresso indica', ['6', '7', '8'], false],
+    ['Empresas estatais · também fora da conta', ['4', '5'], true],
+    ['Extinto', ['9'], true]];
+const nota = () => `<h2 class="mt-8 text-xl font-bold">Nota explicativa: o que é o RP</h2>
+    <div class="qd-nx"><p class="qd-txt" style="margin-top:0"><b>Resultado primário</b> é o que o governo arrecada menos o que gasta, sem contar os juros e a renovação da dívida. O RP é a etiqueta que diz, gasto por gasto, se ele entra nessa conta. Nos gastos que entram, a mesma etiqueta também mostra quem decide o destino.</p>
+    ${GRUPOS.map(([titulo, cods, fora]) => `<h3>${esc(titulo)}</h3><ul class="qd-cods">${cods.map((c) => `<li class="${fora ? 'fora' : ''}"><span class="qd-cod" aria-label="RP ${c}">${c}</span><span><b>${esc(RP[c][0])}.</b> ${esc(RP[c][1])}${c === '9' ? ' Declaradas inconstitucionais pelo STF em dezembro de 2022.' : ''}</span></li>`).join('')}</ul>`).join('')}
+    <p class="qd-nota">Códigos 0 a 8: ${link('https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15321.htm', 'Lei de Diretrizes Orçamentárias de 2026 (Lei 15.321), art. 7º, § 4º')}. O RP 9 não aparece na lei de 2026.</p></div>`;
 const bi = (v) => `R$ ${(v / 1e9).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} bi`;
 const num1 = (v) => (v / 1e9).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pct = (v) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
@@ -80,12 +99,12 @@ function desenhar(r, loa) {
         <p class="qd-nota">Parte de ${esc(bi(primaria))} de despesa primária aprovada na lei. A dívida (RP 0, ${esc(bi(a['0'].lei))}) fica fora dessa conta.</p>`;
 
     const codigos = ['1', '2', '3', '6', '7', '8', '0'].filter((c) => a[c]);
-    const porCodigo = `<h2 class="mt-8 text-xl font-bold">O que cada código quer dizer</h2>` + codigos.map((c) => dobra(`RP ${c} · ${RP[c][0]}`, bi(a[c].lei),
-        `<p class="qd-txt">${esc(RP[c][1])}</p>
-        <dl class="qd-valores"><div><dt class="qd-rot">Aprovado na lei</dt><dd>${esc(bi(a[c].lei))}</dd></div>
+    const porCodigo = `${nota()}<h2 class="mt-8 text-xl font-bold">Quanto vale cada código</h2>` + codigos.map((c) => dobra(`RP ${c} · ${RP[c][0]}`, bi(a[c].lei),
+        `<dl class="qd-valores"><div><dt class="qd-rot">Aprovado na lei</dt><dd>${esc(bi(a[c].lei))}</dd></div>
             <div><dt class="qd-rot">Valor atualizado</dt><dd>${esc(bi(a[c].atualizado))}</dd></div>
             <div><dt class="qd-rot">Pago no ano</dt><dd>${esc(bi(a[c].pago))}</dd></div></dl>
-        <p class="qd-nota">Nome oficial: “${esc(a[c].rotulo)}”.</p>`)).join('');
+        <p class="qd-nota">Nome oficial: “${esc(a[c].rotulo)}”.</p>`)).join('')
+        + '<p class="qd-nota">Os códigos 4 e 5 não têm valor aqui porque esta página soma os Orçamentos Fiscal e da Seguridade, e o investimento das estatais é um orçamento à parte.</p>';
 
     const aperto = dobra('Quando o dinheiro aperta, quem é cortado?', 'primeiro a parte discricionária',
         `<p class="qd-txt">Se a previsão de receita e despesa mostrar que a meta fiscal pode não ser cumprida, o Governo segura gastos. As despesas obrigatórias (RP 1) têm de ser pagas, então o aperto cai sobre as discricionárias.</p>
