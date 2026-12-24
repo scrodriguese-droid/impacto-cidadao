@@ -1396,3 +1396,35 @@ a.px-ponte span { font-size: .8rem; line-height: 1.4; opacity: .85; }
 .busca-campo { display: flex; align-items: center; gap: .6rem; max-width: 20rem; padding: 0 .7rem; border: 2px solid var(--line); }
 .busca-campo:focus-within { outline: 2px solid var(--vermelho); outline-offset: 2px; }
 .busca-campo #busca-dep { flex: 1; min-width: 0; border: 0 !important; outline: 0 !important; }
+
+/* ---------- área do orçamento (classe posta por comum.js): o desenho do ciclo em todas as telas ---------- */
+body.area-orcamento main h1 { font-size: clamp(2.2rem, 5vw, 3.4rem) !important; margin-bottom: 1rem; }
+body.area-orcamento main h2:not(.sr-only) {
+    width: 100%; margin: 2.5rem 0 1rem; padding: .6rem .9rem; border: 0; background: var(--fg);
+    color: var(--papel) !important; font-size: 1.3rem !important; line-height: 1.2 !important; letter-spacing: .04em;
+}
+body.area-orcamento main h2:not(.sr-only)::before { margin-bottom: .35rem; font-size: .68rem; color: #E5584F; }
+.dark body.area-orcamento main h2:not(.sr-only)::before { color: var(--vermelho); }
+/* quando há um rótulo acima do título, ele fica junto da faixa */
+body.area-orcamento main p + h2:not(.sr-only) { margin-top: .5rem; }
+body.area-orcamento .lrf { border-top: 0; padding-top: 0; }
+/* índice "nesta página": links sublinhados sobre a régua, sem caixas */
+body.area-orcamento .indice { flex-wrap: wrap; align-items: center; gap: 0 1.1rem; padding: .25rem 0; border-bottom: 3px solid var(--fg); }
+body.area-orcamento .indice a { min-height: 2.5rem; padding: 0; border: 0; font: 600 .9rem/1.2 var(--fonte-texto); text-decoration: underline; text-underline-offset: .25em; }
+body.area-orcamento .indice a:hover { color: var(--vermelho); }
+@media (max-width: 699px) { body.area-orcamento .indice { flex-wrap: nowrap; } }
+/* índice gerado (e o da dívida): acompanha a rolagem, numa linha só no celular */
+body.area-orcamento main > .indice, body.area-orcamento #conteudoModulo > .indice { position: sticky; top: 64px; z-index: 30; background: var(--papel); }
+body.area-orcamento .indice-auto { display: flex; flex-wrap: wrap; }
+@media (max-width: 699px) {
+    body.area-orcamento .indice-auto { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+    body.area-orcamento .indice-auto > * { flex: none; white-space: nowrap; }
+}
+body.area-orcamento .indice-rotulo { font: 800 .7rem/1.2 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+body.area-orcamento .indice-auto button { min-height: 2.5rem; padding: 0 !important; border: 0 !important; background: transparent !important; color: var(--fg) !important; box-shadow: none !important; font: 600 .9rem/1.2 var(--fonte-texto) !important; letter-spacing: 0 !important; text-transform: none !important; text-decoration: underline; text-underline-offset: .25em; }
+body.area-orcamento .indice-auto button:hover { color: var(--vermelho) !important; }
+body.area-orcamento main h3.bolso-titulo, body.area-orcamento main h2:not(.sr-only) { scroll-margin-top: 8.5rem; }
+@media (min-width: 1024px) {
+    body.area-orcamento main > .indice, body.area-orcamento #conteudoModulo > .indice { top: 0; }
+    body.area-orcamento main h3.bolso-titulo, body.area-orcamento main h2:not(.sr-only) { scroll-margin-top: 4.5rem; }
+}

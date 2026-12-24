@@ -42,6 +42,16 @@
         .pan-nota-t { font-weight: 800; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .3rem; }
         .sens { display: grid; gap: .7rem; }
         @media (min-width: 760px) { .sens { grid-template-columns: repeat(3, 1fr); } }
+        .leil { border-top: 4px solid currentColor; padding-top: .7rem; }
+        .leil-nome { font-size: .9rem; font-weight: 700; }
+        .leil-taxa { font-size: 1.35rem; font-weight: 800; line-height: 1.15; margin-top: .35rem; font-variant-numeric: tabular-nums; }
+        .leil-un { font-size: .8rem; }
+        .leil-expl { font-size: .82rem; line-height: 1.5; margin: .6rem 0; }
+        .leil summary { cursor: pointer; }
+        .leil-tab { width: 100%; font-size: .85rem; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+        .leil-tab th, .leil-tab td { padding: .35rem 0; border-bottom: 1px solid rgba(100,116,139,.4); text-align: left; }
+        .leil-tab th + th, .leil-tab td + td { text-align: right; white-space: nowrap; }
+        .leil-nota { font-size: .75rem; margin-top: .4rem; }
     </style>
     <link rel="stylesheet" href="assets/brutalista.css">
 </head>
@@ -169,25 +179,43 @@ function graficosPrazo() {
 
 /* ---------- 2. custo ---------- */
 /* ---------- custo hoje: taxas dos leilões ---------- */
-const TIT_LEILAO = [
-    ['LTN', 'Juro fixo (prefixado)', 'Tesouro Prefixado', (t) => `${n1(t, 2)}% ao ano`, 'O governo promete uma taxa fixa até o vencimento.'],
-    ['NTN-F', 'Juro fixo com cupons (prefixado)', 'Tesouro Prefixado com juros semestrais', (t) => `${n1(t, 2)}% ao ano`, 'Taxa fixa, com pagamento de juros a cada seis meses.'],
-    ['NTN-B', 'Atrelado à inflação', 'Tesouro IPCA+', (t) => `IPCA + ${n1(t, 2)}% ao ano`, 'Paga a inflação do período mais uma taxa real. É a taxa real que o mercado cobra do governo.'],
-    ['LFT', 'Atrelado à Selic', 'Tesouro Selic', (t) => `Selic + ${n1(t, 3)}% ao ano`, 'Paga a Selic mais um pequeno acréscimo. Por isso o custo acompanha a decisão do Banco Central.'],
+const GRUPO_LEILAO = [
+    { titulos: ['LTN', 'NTN-F'], nome: 'Juro fixo', pre: '', casas: 1, unidade: 'ao ano, taxa total', coluna: 'Taxa ao ano',
+      expl: 'A taxa fica travada até o vencimento. No Tesouro, é o Prefixado.' },
+    { titulos: ['NTN-B'], nome: 'Acima da inflação', pre: 'IPCA + ', casas: 1, unidade: 'ao ano, além da inflação', coluna: 'Acima do IPCA, ao ano',
+      expl: 'Protege quem empresta contra a alta de preços. No Tesouro, é o IPCA+.' },
+    { titulos: ['LFT'], nome: 'Segue a Selic', pre: 'Selic + ', casas: 3, unidade: 'ao ano, além da Selic', coluna: 'Acima da Selic, ao ano',
+      expl: 'O custo muda quando o Banco Central muda os juros. No Tesouro, é o Tesouro Selic.' },
 ];
 function blocoLeiloes() {
     const l = D.leiloes; if (!l) return '';
     const dt = (iso) => iso.split('-').reverse().join('/');
-    const cards = TIT_LEILAO.filter(([k]) => l.por_titulo[k] && l.por_titulo[k].length).map(([k, nome, comercial, fmt, expl]) => {
-        const v = l.por_titulo[k];
-        return cartao(`<p class="text-xs font-semibold text-slate-500">${esc(nome)} · ${esc(comercial)}</p>
-            <ul class="mt-2 space-y-1 text-sm">${v.map((x) => `<li class="flex justify-between gap-3"><span>vence em ${esc(fmtMes(x.vencimento.slice(0, 7)))}</span><b>${esc(fmt(x.taxa))}</b></li>`).join('')}</ul>
-            <p class="text-xs text-slate-500 mt-2">${esc(expl)} Leilão de ${esc(dt(v[0].leilao))}.</p>`);
+    const cards = GRUPO_LEILAO.map((gr) => {
+        const v = gr.titulos.flatMap((k) => (l.por_titulo[k] || []).filter((x) => x.taxa != null).map((x) => ({ ...x, titulo: k })))
+            .sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+        if (!v.length) return '';
+        const taxas = v.map((x) => x.taxa);
+        const de = n1(Math.min(...taxas), gr.casas), ate = n1(Math.max(...taxas), gr.casas);
+        const faixa = de === ate ? `${de}%` : `${de}% a ${ate}%`;
+        // só o ano; o mês aparece quando dois títulos da coluna vencem no mesmo ano
+        const venc = (x) => { const ano = x.vencimento.slice(0, 4); return v.filter((y) => y.vencimento.startsWith(ano)).length > 1 ? fmtMes(x.vencimento.slice(0, 7)) : ano; };
+        const cupom = v.some((x) => x.titulo === 'NTN-F');
+        const datas = [...new Set(v.map((x) => x.leilao))].sort().map(dt).join(' e ');
+        return `<div class="leil">
+            <h4 class="leil-nome">${esc(gr.nome)}</h4>
+            <p class="leil-taxa" data-sem-gl>${esc(gr.pre + faixa)}</p>
+            <p class="leil-un" data-sem-gl>${esc(gr.unidade)}</p>
+            <p class="leil-expl">${esc(gr.expl)}</p>
+            <details><summary>${v.length > 1 ? `Ver os ${v.length} vencimentos` : 'Ver o vencimento'}</summary>
+                <table class="leil-tab" data-sem-gl><thead><tr><th scope="col">Vence em</th><th scope="col">${esc(gr.coluna)}</th></tr></thead>
+                <tbody>${v.map((x) => `<tr><td>${esc(venc(x))}${x.titulo === 'NTN-F' ? ' *' : ''}</td><td>${n1(x.taxa, gr.casas === 3 ? 3 : 2)}%</td></tr>`).join('')}</tbody></table>
+                ${cupom ? '<p class="leil-nota">* Paga juros a cada seis meses.</p>' : ''}
+                <p class="leil-nota">Leilão de ${esc(datas)}.</p></details></div>`;
     }).join('');
     return `<h3 class="font-bold mt-8">O que o mercado cobra hoje para emprestar ao governo</h3>
-        <p class="text-sm text-slate-500 mb-2" style="max-width:80ch">Estas são as taxas dos leilões mais recentes de cada título do Tesouro, o custo da dívida <b>nova</b>. O custo efetivo acima mistura dívida antiga e nova.</p>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">${cards}</div>
-        <p class="text-xs text-slate-500 mt-2">Taxa média da 1ª volta dos leilões de venda. Fonte: ${`<a class="underline" target="_blank" rel="noopener" href="${esc(l.pagina)}">Tesouro Transparente, resultado dos leilões da dívida mobiliária</a>`}.</p>`;
+        <p class="text-sm text-slate-500 mb-3" style="max-width:80ch">Estas são as taxas dos leilões mais recentes de cada título do Tesouro, o custo da dívida <b>nova</b>. O custo efetivo acima mistura dívida antiga e nova.</p>
+        <div class="grid md:grid-cols-3 gap-4">${cards}</div>
+        <p class="text-xs text-slate-500 mt-3">Taxa média da 1ª volta dos leilões de venda. Fonte: <a class="underline" target="_blank" rel="noopener" href="${esc(l.pagina)}">Tesouro Transparente, resultado dos leilões da dívida mobiliária</a>.</p>`;
 }
 const SIM = { r: 5, g: 2, p: 0 };
 function simular(d0, r, g, p, anos = 10) {

@@ -159,8 +159,58 @@ function ligarVoltar(paginaAtual) {
     principal.insertBefore(botao, principal.firstChild);
 }
 
+/* índice "Nesta página" montado com os títulos visíveis (h2 e os do Radar): só em telas com 3 seções ou mais e sem índice próprio.
+   O conteúdo chega depois e muda com abas e esferas, por isso é refeito quando o <main> muda. */
+function ligarIndiceAuto() {
+    const principal = document.querySelector('main');
+    if (!principal) return;
+    let nav = null, assinatura = '';
+    const titulos = () => [...principal.querySelectorAll('h2:not(.sr-only), h3.bolso-titulo')].filter((h) => h.checkVisibility());
+    // nome curto: o rótulo acima do título, quando há; senão o título até os dois-pontos
+    const rotulo = (h) => {
+        const acima = h.previousElementSibling;
+        const curto = acima && acima.tagName === 'P' ? acima.textContent.trim() : '';
+        return curto && curto.length <= 24 ? curto : h.textContent.split(/:| — /)[0].replace(/\s+\?$/, '').trim();
+    };
+    const montar = () => {
+        const lista = principal.querySelector('.indice:not(.indice-auto)') ? [] : titulos();
+        let ancora = lista.length >= 3 ? lista[0] : null;
+        while (ancora && ancora.parentElement !== principal) ancora = ancora.parentElement;
+        const nomes = ancora ? lista.map(rotulo) : [];
+        const nova = nomes.join('|');
+        if (nova === assinatura && (!ancora || (nav && nav.nextElementSibling === ancora))) return;
+        assinatura = nova;
+        if (nav) nav.remove();
+        nav = null;
+        if (!ancora) return;
+        nav = document.createElement('nav');
+        nav.className = 'indice indice-auto';
+        nav.setAttribute('aria-label', 'Nesta página');
+        nav.innerHTML = '<span class="indice-rotulo">Nesta página</span>' + nomes.map((n, i) => `<button type="button" data-secao="${i}">${esc(n)}</button>`).join('');
+        nav.addEventListener('click', (e) => {
+            const botao = e.target.closest('[data-secao]');
+            const alvo = botao && titulos()[Number(botao.dataset.secao)];
+            if (!alvo) return;
+            // o índice pode quebrar em duas linhas: a folga acompanha a altura dele
+            alvo.style.scrollMarginTop = `${nav.offsetHeight + (parseFloat(getComputedStyle(nav).top) || 0) + 12}px`;
+            alvo.scrollIntoView();
+            alvo.tabIndex = -1;
+            alvo.focus({ preventScroll: true });
+        });
+        principal.insertBefore(nav, ancora);
+    };
+    const depois = debounce(montar, 200);
+    new MutationObserver(depois).observe(principal, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open'] });
+    depois();
+}
+
 function renderLayout(paginaAtual) {
     ligarVoltar(paginaAtual);
+    // área do orçamento: título menor e seções em faixa preta (estilo em brutalista.css)
+    if (NAVEGACAO.some((n) => n.id === 'orcamento' && n.paginas.includes(paginaAtual))) {
+        document.body.classList.add('area-orcamento');
+        if (paginaAtual !== 'orcamento') ligarIndiceAuto(); // o ciclo e as regras já têm índice próprio
+    }
     // post-its do editor (conta de editor, notas coladas nas páginas): assets/postit.js
     window.__PAGINA = paginaAtual;
     if (!document.querySelector('script[data-postit]')) {
