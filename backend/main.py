@@ -931,6 +931,18 @@ def emendas_do_parlamentar(nome: Annotated[str, Query(min_length=3, max_length=8
     return r
 
 
+@router.get("/emendas/partidos", tags=["emendas"])
+def emendas_por_partido() -> dict:
+    """Emendas individuais dos deputados por partido, com a posição econômica do V-Party."""
+    votos = RAIZ / "dados" / "votacoes" / "governismo_camara.json"
+    vparty = RAIZ / "frontend" / "assets" / "vparty.json"
+    r = emendas.por_partido(json.loads(votos.read_text(encoding="utf-8"))["deputados"],
+                            json.loads(vparty.read_text(encoding="utf-8")))
+    if r is None:
+        raise HTTPException(status_code=503, detail="Emendas ainda não coletadas. Rode: python backend/coletor_emendas.py")
+    return r
+
+
 @router.get("/emendas/{codigo_ibge}", tags=["emendas"])
 def emendas_da_cidade(codigo_ibge: Annotated[int, Path(ge=1000000, le=5999999)],
                       ano: Annotated[str | None, Query(pattern=r"^\d{4}$")] = None) -> dict:

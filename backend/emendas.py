@@ -42,3 +42,45 @@ def autor(nome: str, pasta: Path = DESTINO) -> dict | None:
         return None
     a = dados["autores"].get(chave_autor(nome))
     return {"arquivo_de": dados["arquivo_de"], "nome": a["nome"] if a else None, "anos": a["anos"] if a else {}}
+
+
+# sigla de hoje -> nome do mesmo partido no V-Party (quando ele mudou de nome). Partidos criados por fusão ficam sem nota.
+SIGLA_VPARTY = {"PL": "PR / PL", "MDB": "PMDB", "PP": "PPB", "REPUBLICANOS": "PRB"}
+
+
+def posicao(eco: float | None) -> str:
+    """Faixa na escala econômica do V-Party, de 0 (mais Estado na economia) a 6 (menos Estado)."""
+    if eco is None:
+        return "sem_nota"
+    return "esquerda" if eco < 2.5 else "direita" if eco > 3.5 else "centro"
+
+
+def por_partido(deputados: list[dict], vparty: dict, pasta: Path = DESTINO) -> dict | None:
+    """Emendas individuais dos deputados somadas pelo partido atual de cada um. Senadores não entram."""
+    dados = _estado("autores", pasta)
+    if dados is None:
+        return None
+    ano_nota = max(vparty["anos"])
+    notas = {p["sigla"]: p["eco"] for p in vparty["anos"][ano_nota]}
+    anos = {}
+    for ano in dados["anos"]:
+        partidos: dict[str, dict] = {}
+        vistos: set[str] = set()
+        for d in deputados:
+            chave = chave_autor(d["nome"])
+            do_ano = dados["autores"].get(chave, {}).get("anos", {}).get(ano)
+            if not do_ano or chave in vistos:
+                continue
+            vistos.add(chave)
+            sigla = d["partido"]
+            eco = notas.get(SIGLA_VPARTY.get(sigla, sigla))
+            p = partidos.setdefault(sigla, {"sigla": sigla, "eco": eco, "posicao": posicao(eco),
+                                            "deputados": 0, "empenhado": 0.0, "pago": 0.0})
+            p["deputados"] += 1
+            for campo in ("empenhado", "pago"):
+                p[campo] += do_ano["individual"][campo] + do_ano["pix"][campo]
+        for p in partidos.values():
+            p["empenhado"], p["pago"] = round(p["empenhado"], 2), round(p["pago"], 2)
+        anos[ano] = sorted(partidos.values(), key=lambda p: -p["empenhado"])
+    return {"arquivo_de": dados["arquivo_de"], "anos": anos, "vparty_ano": ano_nota,
+            "vparty_fonte": vparty["fonte"], "vparty_url": vparty["doi"]}

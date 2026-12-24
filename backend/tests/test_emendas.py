@@ -69,3 +69,14 @@ def test_autor_separa_prometido_de_pago_e_acha_pelo_nome_com_acento(tmp_path):
     assert ano["pix"] == {"empenhado": 1000.0, "liquidado": 900.0, "pago": 800.0}
     assert ano["cidades"] == [["LIMEIRA", "SP", 800.0]]
     assert emendas.autor("Outra Pessoa", pasta=tmp_path)["anos"] == {}
+
+
+def test_partido_sem_nota_nao_e_classificado(tmp_path):
+    ano = {"individual": {"empenhado": 10.0, "pago": 5.0}, "pix": {"empenhado": 2.0, "pago": 1.0}}
+    col._gravar_json(tmp_path / "autores.json.gz", {"arquivo_de": "2026-01-01", "anos": ["2026"], "autores": {
+        "ANA": {"nome": "ANA", "anos": {"2026": ano}}, "BIA": {"nome": "BIA", "anos": {"2026": ano}}}})
+    vparty = {"anos": {"2018": [{"sigla": "PR / PL", "eco": 4.44}]}, "fonte": "f", "doi": "d"}
+    deputados = [{"nome": "Ana", "partido": "PL"}, {"nome": "Bia", "partido": "UNIÃO"}]
+    lista = emendas.por_partido(deputados, vparty, pasta=tmp_path)["anos"]["2026"]
+    assert {p["sigla"]: (p["posicao"], p["empenhado"], p["pago"]) for p in lista} == {
+        "PL": ("direita", 12.0, 6.0), "UNIÃO": ("sem_nota", 12.0, 6.0)}

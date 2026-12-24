@@ -281,6 +281,7 @@
         </div>
         <div id="resultadosDep" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="list"></div>
         <div id="perfil" class="mt-4" aria-live="polite"></div>
+        <div id="emPartidos" class="mt-6"></div>
     </section>
     </div>
 
@@ -654,6 +655,40 @@ async function mostrarEmendas(id, nome) {
         <p class="mt-4 text-xs text-slate-500">Só emendas individuais. As de bancada e de comissão são decididas em grupo e não entram. A cidade é a sede de quem recebeu. O pago inclui o que ficou para o ano seguinte. <a class="underline" target="_blank" rel="noopener" href="https://portaldatransparencia.gov.br/emendas">Portal da Transparência (CGU)</a>, arquivo de ${esc(fmtData(r.arquivo_de))}.</p>
     </details>`;
 }
+
+// emendas por partido e posição na economia (não depende do deputado escolhido)
+async function emendasPorPartido() {
+    let r;
+    try { r = await api('/api/emendas/partidos'); }
+    catch (e) { $('emPartidos').innerHTML = mensagemErro(e); return; }
+    const GRUPOS = [['esquerda', 'Esquerda (mais Estado na economia)'], ['centro', 'Centro'], ['direita', 'Direita (menos Estado na economia)'], ['sem_nota', 'Sem nota no V-Party']];
+    const bi = (v) => v >= 1e9 ? `R$ ${(v / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} bi` : `R$ ${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mi`;
+    const soma = (l, c) => l.reduce((s, p) => s + p[c], 0);
+    const pctPago = (pago, emp) => emp > 0 ? `${Math.round(100 * pago / emp)}% pago` : '';
+    const linha = (titulo, sub, emp, pago) => `<li class="py-2 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-3"><span class="min-w-0"><b>${esc(titulo)}</b><span class="block text-xs text-slate-500">${esc(sub)}</span></span>
+        <span class="shrink-0 text-right whitespace-nowrap"><b>${esc(bi(emp))}</b><span class="block text-xs text-slate-500">${esc(pctPago(pago, emp))}</span></span></li>`;
+    const anos = Object.keys(r.anos).sort().reverse();
+    const blocoAno = (ano) => {
+        const lista = r.anos[ano], total = soma(lista, 'empenhado');
+        const grupos = GRUPOS.map(([id, nome]) => {
+            const ps = lista.filter((p) => p.posicao === id);
+            if (!ps.length) return '';
+            const emp = soma(ps, 'empenhado');
+            return linha(nome, `${Math.round(100 * emp / total)}% do total · ${ps.map((p) => p.sigla).join(', ')}`, emp, soma(ps, 'pago'));
+        }).join('');
+        return `<h4 class="mt-4 font-bold text-sm">Orçamento de ${esc(ano)}: por posição na economia</h4><ul class="mt-1 text-sm">${grupos}</ul>
+            <h4 class="mt-4 font-bold text-sm">Por partido</h4>
+            <ul class="mt-1 text-sm">${lista.map((p) => linha(p.sigla, `${p.deputados} ${p.deputados === 1 ? 'deputado' : 'deputados'} · ${p.eco == null ? 'sem nota' : 'nota ' + p.eco.toLocaleString('pt-BR')}`, p.empenhado, p.pago)).join('')}</ul>`;
+    };
+    const recente = r.anos[anos[0]];
+    $('emPartidos').innerHTML = `<details class="border-y-2 border-slate-900 dark:border-slate-200 py-2">
+        <summary class="cursor-pointer font-semibold">Emendas por partido e posição: ${esc(bi(soma(recente, 'empenhado')))} encaminhados por deputados (${esc(anos[0])})</summary>
+        ${anos.map(blocoAno).join('')}
+        <p class="mt-4 text-xs text-slate-500">Só emendas individuais de deputados. “Encaminhado” é o valor empenhado (reservado). O partido é o mais recente de cada deputado nas votações. Os totais acompanham principalmente o tamanho da bancada.</p>
+        <p class="mt-2 text-xs text-slate-500">A posição vem da escala econômica do <a class="underline" target="_blank" rel="noopener" href="${esc(urlSegura(r.vparty_url))}">${esc(r.vparty_fonte)}</a>, com dados de ${esc(r.vparty_ano)}, de 0 (mais Estado) a 6 (menos Estado). As faixas são do ImpactoCidadão: abaixo de 2,5 esquerda, de 2,5 a 3,5 centro, acima de 3,5 direita. Partidos sem nota não são classificados. Valores do Portal da Transparência (CGU), arquivo de ${esc(fmtData(r.arquivo_de))}.</p>
+    </details>`;
+}
+emendasPorPartido();
 
 $('buscaDep').addEventListener('input', debounce(buscar, 120));
 document.addEventListener('click', (ev) => {
