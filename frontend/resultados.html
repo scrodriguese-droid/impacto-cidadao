@@ -46,6 +46,12 @@
         .res-tabela tr[data-uf-linha] { cursor: pointer; }
         .res-tabela tr[data-uf-linha]:hover { background: rgba(0,0,0,.06); }
         .res-tabela tfoot td { font-weight: 800; border-top: 2px solid var(--fg); }
+        .res-formulas { margin-bottom: 0; }
+        .res-formulas div { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: .1rem 1rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+        .res-formulas dt { font-weight: 800; }
+        .res-formulas small { display: block; opacity: .8; }
+        @media (max-width: 640px) { .res-formulas div { grid-template-columns: 1fr; } }
+        section[aria-labelledby="h-notas"] > * { max-width: 75ch; }
         #avisoDados:empty { display: none; }
     </style>
     <link rel="stylesheet" href="assets/brutalista.css">
@@ -88,13 +94,19 @@
 
     <section aria-labelledby="h-notas" class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5">
         <h2 id="h-notas" class="font-bold">Como ler estes números</h2>
-        <ul class="mt-2 text-xs text-slate-600 dark:text-slate-400 list-disc pl-5 space-y-1">
-            <li><b>Votos válidos</b> = votos nominais (em candidatos) + votos de legenda (no partido ou federação). Brancos e nulos não entram.</li>
-            <li><b>Quociente eleitoral (QE)</b> = votos válidos ÷ cadeiras, aqui calculado por nós com o número de eleitos do estado. <b>Quociente partidário (QP)</b> = votos do partido ou federação ÷ QE, só a parte inteira. As cadeiras “por QP” e “por média” (sobras) da tabela são as oficiais de cada candidato eleito no TSE; a coluna “QP calculado” mostra a conta direta, e pode diferir porque o candidato precisa de um mínimo de votos individuais para ocupar a vaga.</li>
-            <li>Em 2022, partidos federados (ex.: PT, PCdoB e PV) disputam como uma unidade. Quando o quociente depende de coligações (eleições até 2018), a unidade é a coligação.</li>
-            <li>O detalhe por município dos candidatos proporcionais aparece para os eleitos e os com votação expressiva (a partir de 1.500 votos): os demais têm só o total.</li>
-            <li id="notaFonte"></li>
-        </ul>
+        <dl class="res-formulas mt-3" data-sem-gl>
+            <div><dt>Votos válidos</dt><dd>= votos nominais (em candidatos) + votos de legenda (no partido ou federação)<small>Brancos e nulos ficam fora.</small></dd></div>
+            <div><dt>Quociente eleitoral (QE)</dt><dd>= votos válidos ÷ cadeiras<small>Calculado por nós, com o número de eleitos do estado.</small></dd></div>
+            <div><dt>Quociente partidário (QP)</dt><dd>= votos do partido ou federação ÷ quociente eleitoral<small>Vale só a parte inteira.</small></dd></div>
+        </dl>
+        <p class="res-nota mt-2">Entenda os termos: votos válidos, votos nominais, votos de legenda, quociente eleitoral e quociente partidário.</p>
+        <div class="mt-3">
+            <details class="conceito"><summary>Federações e coligações</summary>
+                <p>Desde 2022, partidos em federação (ex.: PT, PCdoB e PV) contam como um só. Até 2018, na eleição proporcional (deputados), valia a coligação.</p></details>
+            <details class="conceito"><summary>Quais candidatos têm detalhe por município?</summary>
+                <p>Nas eleições proporcionais, os eleitos e os que tiveram a partir de 1.500 votos. Os demais têm só o total.</p></details>
+        </div>
+        <p class="res-nota mt-3" id="notaFonte"></p>
     </section>
 </main>
 
@@ -254,7 +266,7 @@ function blocoQuociente(d) {
         <p class="mt-1 text-sm">Cada partido (ou federação) ganha, de saída, uma cadeira a cada ${nf(d.qe)} votos que somou (<b>QP</b>${gl('QUOCIENTE_PARTIDARIO')}). As cadeiras que sobram${gl('SOBRAS')} vão para quem tem a maior média. A matemática passo a passo está logo abaixo.</p></div>
         <div id="comoEleitoUf" class="mt-4"></div>
         <div class="overflow-x-auto mt-3"><table class="res-tabela"><thead><tr><th>Partido ou federação${gl('FEDERACAO_PARTIDARIA')}</th><th class="n">Votos nominais${gl('VOTOS_NOMINAIS')}</th><th class="n">Votos de legenda${gl('VOTOS_LEGENDA')}</th><th class="n">Total</th><th class="n">% dos válidos</th><th class="n">QP calculado${gl('QUOCIENTE_PARTIDARIO')}</th><th class="n">Eleitos por QP${gl('ELEITO_POR_QP')}</th><th class="n">Eleitos por média (sobras)${gl('ELEITO_POR_MEDIA')}</th><th class="n">Cadeiras</th></tr></thead><tbody>${linhas}</tbody></table></div>
-        <p class="res-nota mt-1">“Eleitos por QP” e “por média” são os oficiais do TSE; “QP calculado” é a conta votos ÷ QE e pode diferir, porque o candidato precisa de um mínimo de votos próprios${gl('DESEMPENHO_INDIVIDUAL')} para ocupar a vaga.</p></div>`;
+        <p class="res-nota mt-1">“Eleitos por QP” e “por média” são os oficiais do TSE; “QP calculado” é a conta votos ÷ QE e pode diferir, porque, para ocupar uma vaga “por QP”, o candidato precisa ter sozinho pelo menos 10% do quociente eleitoral${gl('DESEMPENHO_INDIVIDUAL')} (Código Eleitoral, art. 108). Nas sobras, a regra é outra.</p></div>`;
 }
 function blocoCandidatos(d) {
     const partidos = [...new Set((S.det.unidades.length ? S.det.unidades.map((u) => u.id) : [...new Set(d.candidatos.map((c) => c.unidade))]))];

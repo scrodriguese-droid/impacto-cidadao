@@ -685,7 +685,7 @@
     "DESEMPENHO_INDIVIDUAL": {
       "termo_tecnico": "Votação mínima individual",
       "nome_cidadao": "Mínimo de votos do próprio candidato",
-      "explicacao_simples": "Para ocupar uma cadeira, o candidato precisa ter, em votos próprios, ao menos 20% do quociente eleitoral, mesmo que o partido tenha direito à vaga.",
+      "explicacao_simples": "Mesmo que o partido tenha direito à vaga, o candidato precisa de votos próprios: ao menos 10% do quociente eleitoral na vaga pelo quociente partidário e, nas sobras, em regra, 20%.",
       "icone": "🚧",
       "categoria": "Eleições",
       "aliases": [
