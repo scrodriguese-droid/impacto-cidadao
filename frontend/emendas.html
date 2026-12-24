@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emendas na sua cidade — ImpactoCidadão</title>
+    <meta name="description" content="Quanto a sua cidade recebeu de emendas parlamentares, quem indicou e quem recebeu o dinheiro.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/tailwind-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        :focus-visible { outline: 2px solid #A92823; outline-offset: 2px; }
+        .em-rot { display: block; font: 800 .64rem/1.3 var(--fonte-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+        .em-campo { width: 100%; min-height: 2.75rem; padding: .5rem .7rem; border: 2px solid var(--fg); background: transparent; color: inherit; font-size: .95rem; }
+        .em-campo option { color: #111; }
+        .em-achados { list-style: none; margin: 0; padding: 0; }
+        .em-achados button { width: 100%; min-height: 2.75rem; padding: .4rem .7rem; text-align: left; border: 2px solid var(--line); border-top: 0; }
+        .em-grade { display: grid; gap: .8rem; margin-top: 1rem; }
+        @media (min-width: 760px) { .em-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .em-cx { border: 2px solid var(--fg); padding: .8rem .95rem; font-size: .82rem; line-height: 1.45; }
+        .em-num { display: block; margin: .3rem 0; font-family: var(--fonte-titulo); font-size: 2rem; line-height: 1.05; }
+        .em-item { border: 2px solid var(--line); margin-top: .6rem; }
+        /* o #emLista vence o estilo geral de <summary> do brutalista.css */
+        #emLista .em-item > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; padding: .75rem .9rem; text-transform: none; letter-spacing: 0; text-decoration: none; font-size: .9rem; }
+        #emLista .em-item > summary::before { content: none; }
+        #emLista .em-item[open] > summary { background: var(--papel-2); }
+        .em-item > summary::-webkit-details-marker { display: none; }
+        .em-item > summary b { display: block; font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere; }
+        .em-item > summary small { display: block; margin-top: .15rem; font-size: .76rem; line-height: 1.4; color: var(--muted); }
+        .em-valor { font-family: var(--fonte-titulo); font-size: 1.25rem; line-height: 1.2; text-align: right; white-space: nowrap; }
+        .em-corpo { border-top: 1px solid var(--line); padding: .75rem .9rem; font-size: .84rem; line-height: 1.5; overflow-wrap: anywhere; }
+        .em-corpo dt { margin-top: .7rem; }
+        .em-corpo dt:first-child { margin-top: 0; }
+        .em-plano { margin-top: .5rem; padding-left: .7rem; border-left: 4px solid var(--line); }
+        .em-plano--alerta { border-left-color: var(--vermelho); }
+        .em-nota { margin-top: .8rem; font-size: .76rem; line-height: 1.5; color: var(--muted); max-width: 80ch; }
+    </style>
+    <link rel="stylesheet" href="assets/brutalista.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-full flex flex-col transition-colors duration-200">
+<div id="cabecalho"></div>
+<main id="conteudo" class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-10 flex-grow w-full">
+    <h1>Emendas na sua cidade</h1>
+    <p>Emenda é a parte do orçamento federal que deputados e senadores indicam. Veja quanto chegou à sua cidade, quem indicou e quem recebeu.</p>
+
+    <div class="mt-5">
+        <label class="em-rot" for="emBusca">Cidade</label>
+        <input id="emBusca" class="em-campo" type="search" autocomplete="off" placeholder="Digite o nome da cidade…">
+        <ul id="emAchados" class="em-achados"></ul>
+    </div>
+    <p id="emStatus" class="mt-4 text-sm" role="status"></p>
+    <div id="emPainel" hidden>
+        <h2 id="emTitulo" class="mt-6 text-xl font-bold"></h2>
+        <div id="emResumo"></div>
+        <div class="grid gap-3 sm:grid-cols-3 mt-6">
+            <label><span class="em-rot">Ano do pagamento</span><select id="emAno" class="em-campo"></select></label>
+            <label><span class="em-rot">Tipo de emenda</span><select id="emTipo" class="em-campo"></select></label>
+            <label><span class="em-rot">Quem indicou</span><select id="emAutor" class="em-campo"></select></label>
+        </div>
+        <p id="emContagem" class="em-nota"></p>
+        <div id="emLista"></div>
+        <div id="emNotas"></div>
+    </div>
+</main>
+<div id="rodape"></div>
+
+<script src="assets/comum.js"></script>
+<script>
+renderLayout('emendas');
+
+const TIPO = {
+    individual: ['Individual, com finalidade definida', 'Indicada por um parlamentar para um gasto específico. Execução obrigatória.'],
+    pix: ['Individual, transferência especial (“emenda Pix”)', 'Indicada por um parlamentar e enviada direto ao caixa da prefeitura, sem convênio. Execução obrigatória.'],
+    bancada: ['Bancada estadual', 'Decidida em conjunto pelos parlamentares de um estado. Execução obrigatória.'],
+    comissao: ['Comissão', 'Indicada por uma comissão da Câmara ou do Senado. A execução não é obrigatória, e o arquivo não informa qual parlamentar pediu.'],
+    relator: ['Relator', 'Indicada pelo relator do orçamento.'],
+    outro: ['Outro tipo', ''],
+};
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const curto = (v) => {
+    const a = Math.abs(v);
+    const n = (x) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    return a >= 1e9 ? `R$ ${n(v / 1e9)} bi` : a >= 1e6 ? `R$ ${n(v / 1e6)} mi` : a >= 1e3 ? `R$ ${n(v / 1e3)} mil` : brl(v);
+};
+let dados = null, cidade = null, pedido = 0;
+
+function plano(p) {
+    const alerta = /IMPEDIDO/i.test(p.situacao_acao) || !/^aprovado/i.test(p.situacao_trabalho || '');
+    return `<div class="em-plano ${alerta ? 'em-plano--alerta' : ''}"><b>Plano de ação ${esc(p.plano)}</b>: ${esc(p.situacao_acao.toLowerCase())}
+        · plano de trabalho ${esc((p.situacao_trabalho || 'não informado').toLowerCase())} · ${esc(brl(p.valor))}
+        ${p.objeto ? `<span class="block mt-1">${esc(p.objeto)}${p.objeto.length >= 400 ? '…' : ''}</span>` : ''}</div>`;
+}
+
+function cartao(i) {
+    const [nomeTipo, explica] = TIPO[i.tipo] || TIPO.outro;
+    // na emenda Pix o arquivo marca “Encargos especiais”; a área de verdade está no plano de trabalho
+    const area = i.tipo === 'pix' ? '' : i.area || (i.n_areas > 1 ? 'Várias áreas' : 'Área não informada');
+    const meses = i.meses.map((m) => MESES[m - 1]).filter(Boolean).join(', ');
+    let detalhe = '';
+    if (i.tipo === 'pix') {
+        detalhe = i.planos.length ? i.planos.map(plano).join('') + '<p class="em-nota">Um plano impedido pode ser refeito em outro. Os valores dos planos não se somam: o que entrou é o valor recebido, no alto.</p>' : 'O arquivo não traz plano de trabalho para este recebimento.';
+    } else if (i.objetos) {
+        detalhe = i.objetos.map((o) => `<div class="em-plano">${esc(o)}</div>`).join('');
+    } else {
+        detalhe = 'O arquivo não traz a finalidade deste recebimento.';
+    }
+    return `<details class="em-item"><summary>
+        <span><b>${esc(i.autor)}</b><small>${esc(nomeTipo)}</small><small>${area ? `${esc(area)} → ` : 'Para '}${esc(i.favorecido)}</small></span>
+        <span class="em-valor">${esc(curto(i.valor))}</span></summary>
+        <div class="em-corpo"><dl>
+            <dt class="em-rot">Quem indicou</dt><dd>${esc(i.autor)}${i.ano_emenda ? ` · emenda ${esc(i.emenda)}, do orçamento de ${esc(i.ano_emenda)}` : ''}</dd>
+            <dt class="em-rot">Por qual via</dt><dd>${esc(nomeTipo)}. ${esc(explica)}</dd>
+            <dt class="em-rot">Quem recebeu</dt><dd>${esc(i.favorecido)}</dd>
+            <dt class="em-rot">Quanto entrou</dt><dd>${esc(brl(i.valor))} em ${esc(meses)} de ${esc(dados.ano)}</dd>
+            <dt class="em-rot">${i.tipo === 'pix' ? 'Plano de trabalho' : 'Para quê'}</dt><dd>${detalhe}</dd>
+        </dl></div></details>`;
+}
+
+function listar() {
+    const tipo = $('emTipo').value, autor = $('emAutor').value;
+    const itens = dados.itens.filter((i) => (!tipo || i.tipo === tipo) && (!autor || i.autor === autor));
+    const soma = itens.reduce((s, i) => s + i.valor, 0);
+    $('emContagem').textContent = itens.length ? `${itens.length} ${itens.length === 1 ? 'recebimento' : 'recebimentos'}, ${brl(soma)}. Toque em um para ver o detalhe.` : 'Nenhum recebimento neste filtro.';
+    $('emLista').innerHTML = itens.map(cartao).join('');
+}
+
+function caixa(rotulo, valor, texto) {
+    return `<div class="em-cx"><span class="em-rot">${esc(rotulo)}</span><span class="em-num">${esc(curto(valor))}</span>${esc(texto)}</div>`;
+}
+
+function desenhar() {
+    const m = dados.municipio, t = dados.por_tipo;
+    const parte = (v) => (dados.total > 0 ? `${Math.round(100 * v / dados.total)}% do total` : 'sem pagamentos no ano');
+    const corte = dados.ultimo_mes < 12 ? ` (até ${MESES[dados.ultimo_mes - 1]})` : '';
+    $('emTitulo').textContent = `${m.nome} – ${m.uf}, ${dados.ano}`;
+    $('emResumo').innerHTML = `<div class="em-grade">
+        ${caixa('Entrou na cidade' + corte, dados.total, 'Prefeitura, fundos municipais e entidades sem fins lucrativos.')}
+        ${caixa('Por emenda Pix', t.pix || 0, parte(t.pix || 0) + ', direto ao caixa da prefeitura.')}
+        ${caixa('Por emenda de comissão', t.comissao || 0, parte(t.comissao || 0) + '. O parlamentar que pediu não é informado.')}
+    </div>`;
+    $('emAno').innerHTML = dados.anos.map((a) => `<option ${a === dados.ano ? 'selected' : ''}>${esc(a)}</option>`).join('');
+    $('emTipo').innerHTML = '<option value="">Todos os tipos</option>' + Object.keys(t).map((k) => `<option value="${esc(k)}">${esc((TIPO[k] || TIPO.outro)[0])}</option>`).join('');
+    const autores = [...new Set(dados.itens.map((i) => i.autor))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    $('emAutor').innerHTML = '<option value="">Todos</option>' + autores.map((a) => `<option>${esc(a)}</option>`).join('');
+    const fora = [dados.fora_estado ? `governo do estado e órgãos estaduais sediados na cidade: ${brl(dados.fora_estado)}` : '',
+        dados.fora_outros ? `empresas, pessoas e outros com sede ou residência na cidade: ${brl(dados.fora_outros)}` : ''].filter(Boolean).join('; ');
+    $('emNotas').innerHTML = `${fora ? `<p class="em-nota"><b>Fora do total:</b> ${esc(fora)}.</p>` : ''}
+        <p class="em-nota"><b>Como ler:</b> a cidade é a do cadastro de quem recebeu, não necessariamente onde o dinheiro foi gasto. O ano é o do pagamento, e a emenda pode ser de um orçamento anterior. O arquivo não separa por cidade o que foi empenhado (reservado) e liquidado (serviço comprovado), por isso a tela mostra só o que entrou.</p>
+        <p class="em-nota">Fonte: <a class="underline" target="_blank" rel="noopener" href="https://portaldatransparencia.gov.br/emendas">Portal da Transparência (CGU)</a>, arquivo de ${esc(fmtData(dados.arquivo_de))}.</p>`;
+    $('emPainel').hidden = false;
+    listar();
+}
+
+async function carregar(ano) {
+    const meu = ++pedido;
+    $('emStatus').textContent = 'Carregando…';
+    try {
+        const r = await api(`/api/emendas/${cidade.codigo}${ano ? `?ano=${ano}` : ''}`);
+        if (meu !== pedido) return;
+        dados = r; $('emStatus').textContent = ''; desenhar();
+    } catch (e) {
+        if (meu !== pedido) return;
+        $('emPainel').hidden = true; $('emStatus').innerHTML = mensagemErro(e);
+    }
+}
+
+$('emBusca').addEventListener('input', debounce(async () => {
+    const q = $('emBusca').value.trim();
+    if (q.length < 2) { $('emAchados').innerHTML = ''; return; }
+    try {
+        const achados = await api('/api/municipios?q=' + encodeURIComponent(q));
+        $('emAchados').innerHTML = achados.length
+            ? achados.map((m) => `<li><button type="button" data-cod="${esc(m.codigo)}" data-nome="${esc(m.nome)}" data-uf="${esc(m.uf)}">${esc(m.nome)} – ${esc(m.uf)}</button></li>`).join('')
+            : '<li class="em-nota">Nenhum município encontrado.</li>';
+    } catch (e) { $('emAchados').innerHTML = `<li>${mensagemErro(e)}</li>`; }
+}, 250));
+$('emAchados').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-cod]'); if (!b) return;
+    cidade = { codigo: Number(b.dataset.cod), nome: b.dataset.nome, uf: b.dataset.uf };
+    salvarPrefsParciais({ municipio: cidade });
+    $('emAchados').innerHTML = ''; $('emBusca').value = '';
+    carregar();
+});
+$('emAno').addEventListener('change', () => carregar($('emAno').value));
+$('emTipo').addEventListener('change', listar);
+$('emAutor').addEventListener('change', listar);
+
+cidade = lerPrefs().municipio || null;
+if (cidade) carregar(); else $('emStatus').textContent = 'Escolha uma cidade para começar.';
+</script>
+</body>
+</html>

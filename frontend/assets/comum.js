@@ -55,7 +55,7 @@ const NAVEGACAO = [
     { id: 'planos', paginas: ['planos', 'analise-planos', 'resultados', 'partidos'], href: PLANOS_VISIVEIS ? 'planos.html' : 'resultados.html', icone: 'fa-flag', rotulo: 'Partidos e cadeiras' },
     { id: 'de-olho', paginas: ['de-olho'], href: 'de-olho-no-governo.html', icone: 'fa-eye', rotulo: 'De olho no governo' },
     { id: 'politicas', paginas: ['politicas'], href: 'politicas.html', icone: 'fa-landmark', rotulo: 'Políticas públicas' },
-    { id: 'orcamento', paginas: ['economia', 'fiscal', 'orcamento', 'tesouro', 'guia-tributos', 'tributos', 'simuladores', 'macro', 'divida-historico', 'financiamento', 'divida-risco', 'radar-fiscal', 'ciclo'], href: 'economia.html', icone: 'fa-coins', rotulo: 'Orçamento e contas públicas' },
+    { id: 'orcamento', paginas: ['economia', 'fiscal', 'orcamento', 'tesouro', 'guia-tributos', 'tributos', 'simuladores', 'macro', 'divida-historico', 'financiamento', 'divida-risco', 'radar-fiscal', 'ciclo', 'emendas'], href: 'economia.html', icone: 'fa-coins', rotulo: 'Orçamento e contas públicas' },
 ];
 const NAV_GLOSSARIO = { id: 'glossario', paginas: ['glossario'], href: 'glossario.html', icone: 'fa-book', rotulo: 'Glossário' };
 // Subnavegação: cada área do menu tem telas focadas, escolhidas por abas no topo da página.
@@ -87,6 +87,7 @@ const SUBNAVEGACAO = {
 // Telas de aprofundamento da mesma área: ficam numa linha secundária e acendem a aba a que pertencem.
 const APROFUNDAR = {
     orcamento: [
+        { id: 'emendas', pai: 'orcamento', href: 'emendas.html', rotulo: 'Emendas na sua cidade' },
         { id: 'tributos', pai: 'economia', href: 'tributos.html', rotulo: 'Inventário de tributos' },
         { id: 'simuladores', pai: 'economia', href: 'simuladores.html', rotulo: 'Simuladores de IR e MEI' },
         { id: 'radar-fiscal', pai: 'fiscal', href: 'radar-fiscal.html', rotulo: 'Radar do ajuste fiscal' },

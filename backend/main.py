@@ -45,6 +45,7 @@ import editor
 import servicos
 import economia
 import eleicoes
+import emendas
 import equipamentos
 import analise_dimensoes
 import divida_dinamica
@@ -919,6 +920,31 @@ def servicos_area(area_id: str, municipio: MunicipioQuery = None) -> dict:
 @router.get("/servicos/{area_id}/{slug}", tags=["servicos"])
 def servicos_servico(area_id: str, slug: str, municipio: MunicipioQuery = None) -> dict:
     return _ou_404(_servicos(servicos.servico, area_id, slug, municipio), "Serviço não encontrado.")
+
+
+@router.get("/emendas/autor", tags=["emendas"])
+def emendas_do_parlamentar(nome: Annotated[str, Query(min_length=3, max_length=80)]) -> dict:
+    """Emendas individuais de um parlamentar: prometido, pago e para onde foi."""
+    r = emendas.autor(nome)
+    if r is None:
+        raise HTTPException(status_code=503, detail="Emendas ainda não coletadas. Rode: python backend/coletor_emendas.py")
+    return r
+
+
+@router.get("/emendas/{codigo_ibge}", tags=["emendas"])
+def emendas_da_cidade(codigo_ibge: Annotated[int, Path(ge=1000000, le=5999999)],
+                      ano: Annotated[str | None, Query(pattern=r"^\d{4}$")] = None) -> dict:
+    """Quanto a cidade recebeu de emendas parlamentares (arquivo gerado por backend/coletor_emendas.py)."""
+    try:
+        m = contexto_municipio(codigo_ibge)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("IBGE indisponível: %s", exc)
+        raise HTTPException(status_code=503, detail="Não foi possível consultar o município no IBGE agora.") from exc
+    _ou_404(m, "Município não encontrado.")
+    r = emendas.cidade(m["nome"], m["uf"], ano)
+    if r is None:
+        raise HTTPException(status_code=503, detail="Emendas ainda não coletadas. Rode: python backend/coletor_emendas.py")
+    return {"municipio": {"codigo": codigo_ibge, "nome": m["nome"], "uf": m["uf"]}, **r}
 
 
 @router.get("/executivo/orgaos", tags=["executivo"])

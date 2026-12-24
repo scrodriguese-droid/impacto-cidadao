@@ -608,6 +608,7 @@ async function abrirPerfil(id) {
                 ${parte(det.alinhado, SEG.gov, 'Com o Governo')}${parte(det.contra, SEG.contra, 'Contra')}${parte(det.abstencao, SEG.abst, 'Abstenção/obstrução')}${parte(det.ausente, SEG.aus, 'Ausente')}</div>
             <div class="voto-leg" data-sem-gl>${leg(det.alinhado, SEG.gov, 'Com o Governo')}${leg(det.contra, SEG.contra, 'Contra')}${leg(det.abstencao, SEG.abst, 'Abstenção ou obstrução')}${leg(det.ausente, SEG.aus, 'Ausente')}</div>
             ${d.por_ano.length > 1 ? `<p class="mt-3 text-xs text-slate-600 dark:text-slate-400"><b>Governismo por ano:</b> ${d.por_ano.map((a) => `${a.ano}: ${pc(a.governismo)}`).join(' · ')}</p>` : ''}
+            <div id="emDep" class="mt-5"></div>
             <h4 class="mt-5 font-bold text-sm">Como votou nas últimas pautas quentes</h4>
             <ul class="mt-1 text-sm">${d.pautas.map((p) => `<li class="py-2 border-t border-slate-100 dark:border-slate-700 first:border-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span class="min-w-0">${botaoProjeto(p.proposicao, `<b>${esc(p.apelido || p.proposicao)}</b>`)} <span class="text-xs text-slate-500">${p.apelido ? esc(p.proposicao) + ' · ' : ''}${esc(fmtData(p.data))}</span>
@@ -615,9 +616,43 @@ async function abrirPerfil(id) {
                 <span class="whitespace-nowrap font-semibold"><i class="fa-solid ${VOTO_ICONE[p.voto] || 'fa-minus'} mr-1" aria-hidden="true"></i>${esc(p.voto)}
                     <span class="text-xs font-normal text-slate-500">${p.alinhado === true ? '· com o Governo' : p.alinhado === false ? '· contra o Governo' : ''}</span></span></li>`).join('')}</ul>
         </article>`;
+        mostrarEmendas(id, d.nome);
     } catch (e) {
         $('perfil').innerHTML = mensagemErro(e);
     }
+}
+
+// emendas individuais: o bloco fechado já mostra quanto foi pago no ano mais recente
+async function mostrarEmendas(id, nome) {
+    let r;
+    try { r = await api('/api/emendas/autor?nome=' + encodeURIComponent(nome)); }
+    catch (e) { if (selecionado === id && $('emDep')) $('emDep').innerHTML = mensagemErro(e); return; }
+    if (selecionado !== id || !$('emDep')) return;   // o leitor já abriu outro deputado
+    const anos = Object.keys(r.anos).sort().reverse();
+    if (!anos.length) { $('emDep').innerHTML = '<p class="mt-3 text-sm text-slate-500">Não há emendas individuais de 2025 ou 2026 com este nome no arquivo da CGU.</p>'; return; }
+    const reais = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    const soma = (a, campo) => a.individual[campo] + a.pix[campo];
+    const lista = (titulo, itens) => itens.length ? `<h5 class="mt-4 font-bold text-sm">${titulo}</h5><ol class="mt-1 text-sm">${itens.map(([rot, v]) => `<li class="py-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-3"><span class="min-w-0">${esc(rot)}</span><b class="whitespace-nowrap shrink-0">${esc(reais(v))}</b></li>`).join('')}</ol>` : '';
+    const blocoAno = (ano) => {
+        const a = r.anos[ano], emp = soma(a, 'empenhado'), pago = soma(a, 'pago');
+        const fora = [a.estado > 0 ? `governos estaduais: ${reais(a.estado)}` : '', a.outros > 0 ? `empresas, pessoas e outros: ${reais(a.outros)}` : ''].filter(Boolean).join('; ');
+        return `<h4 class="mt-4 font-bold text-sm">Orçamento de ${esc(ano)}</h4>
+            <dl class="mt-2 grid gap-2 sm:grid-cols-3 text-sm">
+                <div><dt>Prometido (empenhado)</dt><dd class="font-bold text-lg">${esc(reais(emp))}</dd></div>
+                <div><dt>Comprovado (liquidado)</dt><dd class="font-bold text-lg">${esc(reais(soma(a, 'liquidado')))}</dd></div>
+                <div><dt>Pago</dt><dd class="font-bold text-lg">${esc(reais(pago))}${emp > 0 ? ` <span class="text-xs font-normal">(${Math.round(100 * pago / emp)}% do prometido)</span>` : ''}</dd></div>
+            </dl>
+            <p class="mt-2 text-sm">Do prometido, ${esc(reais(a.pix.empenhado))} são emenda Pix (direto ao caixa, sem convênio).</p>
+            ${lista(`Cidades que mais receberam (de ${num(a.n_cidades)})`, a.cidades.map(([c, uf, v]) => [`${c} – ${uf}`, v]))}
+            ${lista('Quem mais recebeu', a.recebedores.map(([f, c, uf, v]) => [`${f} (${c} – ${uf})`, v]))}
+            ${fora ? `<p class="mt-2 text-xs text-slate-500">Fora das duas listas: ${esc(fora)}.</p>` : ''}`;
+    };
+    const ultimo = r.anos[anos[0]];
+    $('emDep').innerHTML = `<details class="border-y-2 border-slate-900 dark:border-slate-200 py-2">
+        <summary class="cursor-pointer font-semibold">Para onde foi o dinheiro que indicou: ${esc(reais(soma(ultimo, 'pago')))} pagos de ${esc(reais(soma(ultimo, 'empenhado')))} prometidos (${esc(anos[0])})</summary>
+        ${anos.map(blocoAno).join('')}
+        <p class="mt-4 text-xs text-slate-500">Só emendas individuais. As de bancada e de comissão são decididas em grupo e não entram. A cidade é a sede de quem recebeu. O pago inclui o que ficou para o ano seguinte. <a class="underline" target="_blank" rel="noopener" href="https://portaldatransparencia.gov.br/emendas">Portal da Transparência (CGU)</a>, arquivo de ${esc(fmtData(r.arquivo_de))}.</p>
+    </details>`;
 }
 
 $('buscaDep').addEventListener('input', debounce(buscar, 120));
