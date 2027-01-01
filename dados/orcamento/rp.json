@@ -1,54 +1,105 @@
 {
  "anos": {
+  "2027": {
+   "0": {
+    "rotulo": "Financeira",
+    "lei": 0.0,
+    "atualizado": 0.0,
+    "empenhado": 0.0,
+    "pago": 0.0
+   },
+   "1": {
+    "rotulo": "Primária obrigatória, considerada no cálculo do RP",
+    "lei": 0.0,
+    "atualizado": 0.0,
+    "empenhado": 0.0,
+    "pago": 0.0
+   },
+   "2": {
+    "rotulo": "Primária discricionária, considerada no cálculo do RP",
+    "lei": 0.0,
+    "atualizado": 0.0,
+    "empenhado": 0.0,
+    "pago": 0.0
+   },
+   "3": {
+    "rotulo": "Primária discricionária, PAC, considerada no cálculo do RP",
+    "lei": 0.0,
+    "atualizado": 0.0,
+    "empenhado": 0.0,
+    "pago": 0.0
+   },
+   "6": {
+    "rotulo": "Primária discricionária, decorrente de emendas individuais, considerada no cálculo do RP",
+    "lei": 0.0,
+    "atualizado": 0.0,
+    "empenhado": 0.0,
+    "pago": 0.0
+   },
+   "7": {
+    "rotulo": "Primária discricionária, decorrente de emendas de bancada estadual, considerada no cálculo do RP",
+    "lei": 0.0,
+    "atualizado": 0.0,
+    "empenhado": 0.0,
+    "pago": 0.0
+   },
+   "8": {
+    "rotulo": "Primária discricionária, decorrente de emendas de comissão permanente do SF, da CD e de comissão mista permanente do CN, considerada no cálculo do RP",
+    "lei": 0.0,
+    "atualizado": 0.0,
+    "empenhado": 0.0,
+    "pago": 0.0
+   }
+  },
   "2026": {
    "0": {
     "rotulo": "Financeira",
     "lei": 3136692067938.0,
     "atualizado": 3248110301704.0,
-    "empenhado": 2747001786406.0,
-    "pago": 2677365976814.0
+    "empenhado": 2746394075070.0,
+    "pago": 2689175327190.0
    },
    "1": {
     "rotulo": "Primária obrigatória, considerada no cálculo do RP",
     "lei": 2951274667310.0,
-    "atualizado": 2996320916921.0,
-    "empenhado": 2939296519505.0,
-    "pago": 2745237578532.0
+    "atualizado": 2996389314376.0,
+    "empenhado": 2983104083833.0,
+    "pago": 2791591899928.0
    },
    "2": {
     "rotulo": "Primária discricionária, considerada no cálculo do RP",
     "lei": 156210909064.0,
-    "atualizado": 227070619077.0,
-    "empenhado": 211198875692.0,
-    "pago": 174808081484.0
+    "atualizado": 227105313557.0,
+    "empenhado": 218465835453.0,
+    "pago": 181756775486.0
    },
    "3": {
     "rotulo": "Primária discricionária, PAC, considerada no cálculo do RP",
     "lei": 50245618801.0,
     "atualizado": 52085742997.0,
-    "empenhado": 48231139601.0,
-    "pago": 34030543057.0
+    "empenhado": 49864938632.0,
+    "pago": 35641838490.0
    },
    "6": {
     "rotulo": "Primária discricionária, decorrente de emendas individuais, considerada no cálculo do RP",
     "lei": 26560925142.0,
     "atualizado": 26560925142.0,
-    "empenhado": 25848696642.0,
-    "pago": 22250896086.0
+    "empenhado": 26301819918.0,
+    "pago": 22392154812.0
    },
    "7": {
     "rotulo": "Primária discricionária, decorrente de emendas de bancada estadual, considerada no cálculo do RP",
     "lei": 11225311619.0,
     "atualizado": 11183742551.0,
-    "empenhado": 8323350620.0,
-    "pago": 5172217798.0
+    "empenhado": 8666242561.0,
+    "pago": 5270779329.0
    },
    "8": {
     "rotulo": "Primária discricionária, decorrente de emendas de comissão permanente do SF, da CD e de comissão mista permanente do CN, considerada no cálculo do RP",
     "lei": 12115250000.0,
     "atualizado": 12092165393.0,
-    "empenhado": 11247538363.0,
-    "pago": 6005227214.0
+    "empenhado": 11696178170.0,
+    "pago": 6150915577.0
    }
   },
   "2025": {
@@ -397,5 +448,5 @@
  },
  "fonte": "https://www1.siop.planejamento.gov.br/sparql/",
  "fonte_nome": "SIOP, Ministério do Planejamento e Orçamento (dados abertos da LOA)",
- "consultado_em": "2026-12-28"
+ "consultado_em": "2027-01-01"
 }
